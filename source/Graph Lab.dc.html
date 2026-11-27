@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/modernist-eff581e0-47da-4104-a753-d53f3681f24c/styles.css">
+<script src="_ds/modernist-eff581e0-47da-4104-a753-d53f3681f24c/_ds_bundle.js"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script src="https://unpkg.com/html-to-image@1.11.11/dist/html-to-image.js"></script>
+<style>
+body{margin:0;background:var(--color-bg)}
+a{color:var(--color-accent-700)} a:hover{color:var(--color-accent-600)}
+[data-embed="1"] [data-noprint]{display:none !important}
+[data-embed="1"] [data-graphcol]{padding:0 !important;border:0 !important}
+@media print{
+  [data-noprint]{display:none !important}
+  body{background:#fff}
+  [data-graphcol]{flex-basis:100% !important;padding:0 !important;border:0 !important}
+  [data-sheet]{border:0 !important;background:#fff !important;padding:0 !important}
+}
+</style>
+</helmet>
+<div data-embed="{{ embedAttr }}" style="min-height:100vh;display:flex;flex-direction:column;font-family:var(--font-body);color:var(--color-text);background:var(--color-bg)">
+
+<sc-if value="{{ isLanding }}" hint-placeholder-val="{{ true }}">
+  <header class="nav" style="flex-wrap:wrap;padding:var(--space-4) var(--space-6)">
+    <div class="nav-brand" style="font-size:22px">Graph Lab</div>
+    <button class="btn btn-secondary" onClick="{{ openJoin }}">Join with a code{{ iconKey }}</button>
+    <button class="btn btn-primary" onClick="{{ goSetup }}">Start a graph{{ iconArrow }}</button>
+  </header>
+
+  <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));border-bottom:2px solid var(--color-divider)">
+    <div style="padding:64px var(--space-6);display:flex;flex-direction:column;gap:var(--space-6);border-right:2px solid var(--color-divider)">
+      <span style="font-size:12px;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;color:var(--color-accent-700)">For K–5 classrooms</span>
+      <h1 style="margin:0;font-size:clamp(44px,6vw,80px);line-height:0.98;letter-spacing:-0.03em;text-wrap:balance">Build a graph. Fill it in. Share it with the class.</h1>
+      <p style="margin:0;max-width:540px;font-size:18px;color:var(--color-neutral-800);text-wrap:pretty">Graph Lab helps teachers and students make picture, bar, line and circle graphs from their own data or from ready-made themes. Check the answers, then print, share or paste the graph into a document.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:var(--space-3)">
+        <button class="btn btn-primary" onClick="{{ goSetup }}" style="font-size:16px;padding:14px 20px;min-width:220px;justify-content:space-between">Start a graph{{ iconArrow }}</button>
+        <button class="btn btn-secondary" onClick="{{ openJoin }}" style="font-size:16px;padding:14px 20px">I have a code{{ iconKey }}</button>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr))">
+      <sc-for list="{{ landTypes }}" as="t" hint-placeholder-count="4">
+        <button onClick="{{ t.go }}" style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-3);padding:var(--space-6);border:0;border-bottom:2px solid var(--color-divider);border-right:2px solid var(--color-divider);background:transparent;color:var(--color-text);font:inherit;text-align:left;cursor:pointer;min-height:220px" style-hover="background:var(--color-accent-100)">
+          <span style="color:var(--color-accent)">{{ t.iconEl }}</span>
+          <span style="margin-top:auto;font-family:var(--font-heading);font-weight:800;font-size:24px;line-height:1.1">{{ t.name }}</span>
+          <span style="font-size:14px;color:var(--color-neutral-800);text-wrap:pretty">{{ t.desc }}</span>
+        </button>
+      </sc-for>
+    </div>
+  </section>
+
+  <section style="padding:var(--space-8) var(--space-6) 0;display:flex;flex-direction:column;gap:var(--space-6)">
+    <h2 style="margin:0">How it works</h2>
+  </section>
+  <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));border-top:2px solid var(--color-divider);border-bottom:2px solid var(--color-divider);margin-top:var(--space-6)">
+    <sc-for list="{{ steps }}" as="st" hint-placeholder-count="4">
+      <div style="padding:var(--space-6);border-right:2px solid var(--color-divider);display:flex;flex-direction:column;gap:var(--space-2)">
+        <span style="font-weight:800;font-size:13px;color:var(--color-accent)">{{ st.n }}</span>
+        <h4 style="margin:0">{{ st.h }}</h4>
+        <p style="margin:0;font-size:14px;color:var(--color-neutral-800);text-wrap:pretty">{{ st.p }}</p>
+      </div>
+    </sc-for>
+  </section>
+
+  <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));border-bottom:2px solid var(--color-divider)">
+    <sc-for list="{{ audiences }}" as="a" hint-placeholder-count="2">
+      <div style="padding:var(--space-8) var(--space-6);border-right:2px solid var(--color-divider);display:flex;flex-direction:column;gap:var(--space-4)">
+        <h3 style="margin:0">{{ a.h }}</h3>
+        <div style="display:flex;flex-direction:column;border-top:2px solid var(--color-text)">
+          <sc-for list="{{ a.items }}" as="it"><div style="display:flex;gap:var(--space-3);align-items:flex-start;padding:var(--space-3) 0;border-bottom:1px solid var(--color-divider);font-size:15px"><span style="color:var(--color-accent);margin-top:2px">{{ it.icon }}</span><span>{{ it.t }}</span></div></sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </section>
+
+  <section style="background:var(--color-accent);color:var(--color-bg);padding:64px var(--space-6);display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--space-6)">
+    <h2 style="margin:0;font-size:clamp(40px,5vw,72px);line-height:1;letter-spacing:-0.03em;max-width:760px">Ready to graph?</h2>
+    <button class="btn" onClick="{{ goSetup }}" style="background:var(--color-bg);color:var(--color-text);font-size:16px;padding:14px 20px;min-width:220px;justify-content:space-between" style-hover="background:var(--color-neutral-200)">Start a graph{{ iconArrow }}</button>
+  </section>
+</sc-if>
+
+<sc-if value="{{ isSetup }}" hint-placeholder-val="{{ false }}">
+  <header class="nav" style="flex-wrap:wrap;padding:var(--space-4) var(--space-6)">
+    <div class="nav-brand" style="font-size:22px"><a href="#" onClick="{{ goHome }}" style="color:inherit;font-size:inherit;text-decoration:none">Graph Lab</a></div>
+    <button class="btn btn-secondary" onClick="{{ goHome }}">Back</button>
+  </header>
+  <div style="padding:48px var(--space-6) var(--space-6);border-bottom:2px solid var(--color-divider);display:flex;flex-direction:column;gap:var(--space-2)">
+    <span style="font-size:12px;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;color:var(--color-accent-700)">New graph</span>
+    <h1 style="margin:0;font-size:clamp(36px,4.5vw,56px);letter-spacing:-0.02em">Let’s set up your graph.</h1>
+  </div>
+
+  <sc-for list="{{ setupRows }}" as="row" hint-placeholder-count="3">
+    <div style="display:flex;flex-wrap:wrap;border-bottom:2px solid var(--color-divider)">
+      <div style="flex:1 1 220px;max-width:300px;padding:var(--space-6);display:flex;flex-direction:column;gap:var(--space-2);border-right:2px solid var(--color-divider)">
+        <span style="font-weight:800;font-size:13px;color:var(--color-accent)">{{ row.n }}</span>
+        <h3 style="margin:0">{{ row.h }}</h3>
+        <p style="margin:0;font-size:14px;color:var(--color-neutral-700)">{{ row.p }}</p>
+      </div>
+      <div style="flex:999 1 420px;min-width:0;padding:var(--space-6);display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:var(--space-3);align-content:start">
+        <sc-for list="{{ row.opts }}" as="o">
+          <button onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-2);padding:var(--space-4);min-height:120px;font:inherit;text-align:left;cursor:pointer;border:2px solid {{ o.border }};background:{{ o.bg }};color:{{ o.fg }}" style-hover="border-color:var(--color-text)">
+            {{ o.iconEl }}
+            <span style="margin-top:auto;font-family:var(--font-heading);font-weight:800;font-size:18px;line-height:1.15">{{ o.label }}</span>
+            <span style="font-size:13px;color:{{ o.sub }}">{{ o.desc }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+
+  <sc-if value="{{ isTheme }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-wrap:wrap;border-bottom:2px solid var(--color-divider)">
+      <div style="flex:1 1 220px;max-width:300px;padding:var(--space-6);display:flex;flex-direction:column;gap:var(--space-2);border-right:2px solid var(--color-divider)">
+        <span style="font-weight:800;font-size:13px;color:var(--color-accent)">04</span>
+        <h3 style="margin:0">Pick a theme</h3>
+        <p style="margin:0;font-size:14px;color:var(--color-neutral-700)">You can change the numbers after.</p>
+      </div>
+      <div style="flex:999 1 420px;min-width:0;padding:var(--space-6);display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:var(--space-2);align-content:start">
+        <sc-for list="{{ themes }}" as="t" hint-placeholder-count="12">
+          <button onClick="{{ t.pick }}" style="display:flex;align-items:flex-start;gap:var(--space-3);padding:var(--space-3);font:inherit;text-align:left;cursor:pointer;color:var(--color-text);background:{{ t.bg }};border:2px solid {{ t.border }}" style-hover="border-color:var(--color-text)">
+            {{ t.iconEl }}
+            <span style="display:flex;flex-direction:column;gap:2px"><strong style="font-size:15px">{{ t.name }}</strong><span style="font-size:12px;color:var(--color-neutral-700)">{{ t.sub }}</span></span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <div style="padding:var(--space-6);display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-4)">
+    <button class="btn btn-primary" onClick="{{ startBuild }}" style="font-size:16px;padding:14px 20px;min-width:260px;justify-content:space-between">Start building{{ iconArrow }}</button>
+    <span style="font-size:14px;color:var(--color-neutral-700)">{{ setupSummary }}</span>
+  </div>
+</sc-if>
+
+<sc-if value="{{ isBuilder }}" hint-placeholder-val="{{ false }}">
+  <header class="nav" data-noprint style="flex-wrap:wrap;padding:var(--space-4) var(--space-6)">
+    <div class="nav-brand" style="display:flex;align-items:baseline;flex-wrap:wrap;gap:var(--space-3);font-size:22px"><a href="#" onClick="{{ goHome }}" style="color:inherit;font-size:inherit;text-decoration:none">Graph Lab</a><span style="font-family:var(--font-body);font-weight:400;font-size:13px;color:var(--color-neutral-700)">Picture, bar, line and circle graphs for the classroom</span></div>
+    <div style="display:flex;align-items:center;gap:var(--space-2)">
+      <span style="font-size:12px;color:var(--color-neutral-700)">I am a</span>
+      <div class="seg">
+        <sc-for list="{{ roleOpts }}" as="o" hint-placeholder-count="2">
+          <label class="seg-opt"><input type="radio" name="role" checked="{{ o.on }}" onChange="{{ o.pick }}">{{ o.label }}</label>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:var(--space-2)">
+      <button class="btn btn-secondary" onClick="{{ goSetup }}">New graph{{ iconPlus }}</button>
+      <button class="btn btn-secondary" onClick="{{ openJoin }}">Join{{ iconKey }}</button>
+      <button class="btn btn-secondary" onClick="{{ openShare }}">{{ shareBtnLabel }}{{ iconShare }}</button>
+      <button class="btn btn-secondary" onClick="{{ openEmbed }}">Copy &amp; embed{{ iconCode }}</button>
+      <button class="btn btn-primary" onClick="{{ openPrint }}">Print{{ iconPrint }}</button>
+    </div>
+  </header>
+
+  <nav data-noprint style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:2px solid var(--color-divider)">
+    <sc-for list="{{ types }}" as="t" hint-placeholder-count="4">
+      <button onClick="{{ t.pick }}" style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-2);padding:var(--space-4) var(--space-6);border:0;border-right:2px solid var(--color-divider);font:inherit;text-align:left;cursor:pointer;background:{{ t.bg }};color:{{ t.fg }}" style-hover="background:{{ t.hov }}">
+        {{ t.iconEl }}
+        <span style="font-family:var(--font-heading);font-weight:800;font-size:18px;line-height:1.1">{{ t.name }}</span>
+        <span style="font-size:12px;color:{{ t.sub }}">{{ t.hint }}</span>
+      </button>
+    </sc-for>
+  </nav>
+
+  <main style="flex:1;display:flex;flex-wrap:wrap;align-items:stretch">
+
+    <aside data-noprint style="flex:1 1 340px;border-right:2px solid var(--color-divider);display:flex;flex-direction:column">
+
+      <section style="padding:var(--space-6);border-bottom:2px solid var(--color-divider);display:flex;flex-direction:column;gap:var(--space-4)">
+        <div style="display:flex;align-items:baseline;gap:var(--space-3)"><span style="font-weight:800;color:var(--color-accent);font-size:13px">01</span><h4 style="margin:0">Data</h4></div>
+        <div class="seg" style="align-self:flex-start">
+          <sc-for list="{{ sourceOpts }}" as="o" hint-placeholder-count="2">
+            <label class="seg-opt"><input type="radio" name="source" checked="{{ o.on }}" onChange="{{ o.pick }}">{{ o.label }}</label>
+          </sc-for>
+        </div>
+        <sc-if value="{{ isTheme }}" hint-placeholder-val="{{ true }}">
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2)">
+            <sc-for list="{{ themes }}" as="t" hint-placeholder-count="8">
+              <button onClick="{{ t.pick }}" style="display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-3);font:inherit;font-size:13px;text-align:left;cursor:pointer;color:var(--color-text);background:{{ t.bg }};border:2px solid {{ t.border }}" style-hover="border-color:var(--color-text)">
+                {{ t.iconEl }}<span style="flex:1;line-height:1.2">{{ t.name }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isMine }}" hint-placeholder-val="{{ false }}">
+          <p style="margin:0;font-size:13px;color:var(--color-neutral-700)">Type your categories and numbers below, or collect votes from the class.</p>
+        </sc-if>
+
+        <sc-if value="{{ notSurvey }}" hint-placeholder-val="{{ true }}">
+          <table class="table">
+            <thead><tr><th>{{ colLabelHead }}</th><th style="width:92px">{{ colValHead }}</th><th style="width:40px"></th></tr></thead>
+            <tbody>
+              <sc-for list="{{ dataRows }}" as="r" hint-placeholder-count="5">
+                <tr>
+                  <td style="padding:4px 8px 4px 0"><div style="display:flex;align-items:center;gap:8px"><sc-if value="{{ r.showSwatch }}"><span style="width:14px;height:14px;flex:none;border:1px solid var(--color-text);background:{{ r.swatch }}"></span></sc-if><input class="input" value="{{ r.label }}" onChange="{{ r.setLabel }}" placeholder="{{ r.ph }}"></div></td>
+                  <td style="padding:4px 8px 4px 0"><input class="input" type="number" min="0" inputMode="numeric" value="{{ r.value }}" onChange="{{ r.setValue }}" placeholder="0"></td>
+                  <td style="padding:4px 0"><button class="btn btn-ghost btn-icon" onClick="{{ r.del }}" disabled="{{ r.noDel }}" aria-label="Remove row">{{ r.trash }}</button></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+          <div style="display:flex;flex-wrap:wrap;gap:var(--space-2)">
+            <button class="btn btn-secondary" onClick="{{ addRow }}" disabled="{{ noAdd }}">Add a row{{ iconPlus }}</button>
+            <button class="btn btn-secondary" onClick="{{ startSurvey }}">Collect votes{{ iconHand }}</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ survey }}" hint-placeholder-val="{{ false }}">
+          <p style="margin:0;font-size:13px;color:var(--color-neutral-700)">Tap a choice each time someone votes. Use −1 to fix a mistake.</p>
+          <div style="display:flex;flex-direction:column;border-top:2px solid var(--color-text)">
+            <sc-for list="{{ surveyRows }}" as="r">
+              <div style="display:flex;align-items:stretch;border-bottom:1px solid var(--color-divider)">
+                <button onClick="{{ r.add }}" style="flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:var(--space-3);border:0;background:transparent;font:inherit;text-align:left;cursor:pointer;color:var(--color-text);min-height:56px" style-hover="background:var(--color-accent-100)" style-active="background:var(--color-accent-200)">
+                  <span style="display:flex;width:100%;align-items:baseline;gap:var(--space-2)"><span style="font-weight:800;font-size:16px;flex:1">{{ r.label }}</span><span style="font-weight:800;font-size:20px">{{ r.count }}</span></span>
+                  <span style="display:flex;flex-wrap:wrap;gap:8px;font-size:18px;letter-spacing:2px;line-height:1">
+                    <sc-for list="{{ r.tally }}" as="g"><span style="text-decoration:{{ g.deco }};text-decoration-thickness:2px">{{ g.t }}</span></sc-for>
+                  </span>
+                </button>
+                <button class="btn btn-ghost" onClick="{{ r.sub }}" aria-label="Remove one vote">−1</button>
+              </div>
+            </sc-for>
+          </div>
+          <button class="btn btn-primary" onClick="{{ stopSurvey }}" style="align-self:flex-start">Done collecting{{ iconCheck }}</button>
+        </sc-if>
+      </section>
+
+      <section style="padding:var(--space-6);border-bottom:2px solid var(--color-divider);display:flex;flex-direction:column;gap:var(--space-3)">
+        <div style="display:flex;align-items:baseline;gap:var(--space-3)"><span style="font-weight:800;color:var(--color-accent);font-size:13px">02</span><h4 style="margin:0">Labels</h4></div>
+        <div class="field"><label>Graph title</label><input class="input" value="{{ title }}" onChange="{{ setTitle }}" placeholder="e.g. Our Favorite Fruit"></div>
+        <div class="field"><label>{{ xFieldLabel }}</label><input class="input" value="{{ xTitle }}" onChange="{{ setX }}" placeholder="e.g. Fruit"></div>
+        <sc-if value="{{ showYField }}" hint-placeholder-val="{{ true }}">
+          <div class="field"><label>{{ yFieldLabel }}</label><input class="input" value="{{ yTitle }}" onChange="{{ setY }}" placeholder="e.g. Number of Students"></div>
+        </sc-if>
+        <sc-if value="{{ showUnitField }}" hint-placeholder-val="{{ false }}">
+          <div class="field"><label>What are you counting? (shown in the key)</label><input class="input" value="{{ unit }}" onChange="{{ setUnit }}" placeholder="e.g. students"></div>
+        </sc-if>
+      </section>
+
+      <section style="padding:var(--space-6);border-bottom:2px solid var(--color-divider);display:flex;flex-direction:column;gap:var(--space-3)">
+        <div style="display:flex;align-items:baseline;gap:var(--space-3)"><span style="font-weight:800;color:var(--color-accent);font-size:13px">03</span><h4 style="margin:0">{{ scaleHead }}</h4></div>
+        <sc-if value="{{ isAxis }}" hint-placeholder-val="{{ true }}">
+          <div class="field"><label>Count by</label>
+            <div class="seg">
+              <sc-for list="{{ stepOpts }}" as="o" hint-placeholder-count="4"><label class="seg-opt" style="min-width:44px"><input type="radio" name="step" checked="{{ o.on }}" onChange="{{ o.pick }}">{{ o.label }}</label></sc-for>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)">
+            <div class="field"><label>Start at</label><input class="input" value="0" disabled="{{ true }}"></div>
+            <div class="field"><label>End at</label><input class="input" type="number" min="1" value="{{ maxVal }}" onChange="{{ setMax }}" placeholder="{{ maxPh }}"></div>
+          </div>
+          <sc-if value="{{ scaleTip }}"><p style="margin:0;font-size:13px;color:var(--color-accent-700)">{{ scaleTip }}</p></sc-if>
+        </sc-if>
+        <sc-if value="{{ isPic }}" hint-placeholder-val="{{ false }}">
+          <div class="field"><label>Each picture stands for</label>
+            <div class="seg">
+              <sc-for list="{{ picOpts }}" as="o"><label class="seg-opt" style="min-width:44px"><input type="radio" name="pic" checked="{{ o.on }}" onChange="{{ o.pick }}">{{ o.label }}</label></sc-for>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:var(--space-2);padding:var(--space-3);background:var(--color-surface);font-size:15px"><strong>Key</strong>{{ keyIconSm }}<span>= {{ keyText }}</span></div>
+          <sc-if value="{{ picTip }}"><p style="margin:0;font-size:13px;color:var(--color-accent-700)">{{ picTip }}</p></sc-if>
+        </sc-if>
+        <sc-if value="{{ isCircle }}" hint-placeholder-val="{{ false }}">
+          <div class="field"><label>Label each slice with</label>
+            <div class="seg">
+              <sc-for list="{{ circleOpts }}" as="o"><label class="seg-opt"><input type="radio" name="clabel" checked="{{ o.on }}" onChange="{{ o.pick }}">{{ o.label }}</label></sc-for>
+            </div>
+          </div>
+          <p style="margin:0;font-size:13px;color:var(--color-neutral-700)">{{ circleNote }}</p>
+        </sc-if>
+      </section>
+
+      <sc-if value="{{ isPic }}" hint-placeholder-val="{{ false }}">
+        <section style="padding:var(--space-6);border-bottom:2px solid var(--color-divider);display:flex;flex-direction:column;gap:var(--space-3)">
+          <div style="display:flex;align-items:baseline;gap:var(--space-3)"><span style="font-weight:800;color:var(--color-accent);font-size:13px">04</span><h4 style="margin:0">Picture</h4></div>
+          <p style="margin:0;font-size:13px;color:var(--color-neutral-700)">Choose a picture that matches your topic.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:var(--space-1)">
+            <sc-for list="{{ iconOpts }}" as="o">
+              <button onClick="{{ o.pick }}" aria-label="{{ o.name }}" title="{{ o.name }}" style="height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:{{ o.bg }};color:{{ o.fg }};border:2px solid {{ o.border }}" style-hover="border-color:var(--color-text)">{{ o.el }}</button>
+            </sc-for>
+          </div>
+        </section>
+      </sc-if>
+    </aside>
+
+    <section data-graphcol style="flex:999 1 560px;min-width:0;padding:var(--space-6);display:flex;flex-direction:column;gap:var(--space-4)">
+      <div data-noprint style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3)">
+        <div class="seg">
+          <sc-for list="{{ modeOpts }}" as="o" hint-placeholder-count="2"><label class="seg-opt"><input type="radio" name="mode" checked="{{ o.on }}" onChange="{{ o.pick }}">{{ o.label }}</label></sc-for>
+        </div>
+        <sc-if value="{{ fillMode }}" hint-placeholder-val="{{ false }}">
+          <button class="btn btn-primary" onClick="{{ doCheck }}">Check my graph{{ iconCheck }}</button>
+          <button class="btn btn-secondary" onClick="{{ resetFill }}">Start over{{ iconReset }}</button>
+        </sc-if>
+      </div>
+      <sc-if value="{{ fillMode }}" hint-placeholder-val="{{ false }}">
+        <p data-noprint style="margin:0;font-size:14px;color:var(--color-neutral-800)">{{ fillHint }}</p>
+      </sc-if>
+
+      <sc-if value="{{ showTray }}" hint-placeholder-val="{{ false }}">
+        <div data-noprint style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);border:2px dashed var(--color-divider)">
+          <span style="font-size:13px;font-weight:800">Drag from here</span>
+          <div onPointerDown="{{ dragFull }}" style="display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-3);background:var(--color-surface);cursor:grab;touch-action:none;user-select:none">{{ trayIcon }}<span style="font-size:13px">= {{ keyText }}</span></div>
+          <sc-if value="{{ allowHalf }}">
+            <div onPointerDown="{{ dragHalf }}" style="display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-3);background:var(--color-surface);cursor:grab;touch-action:none;user-select:none"><div style="width:{{ halfW }}px;overflow:hidden">{{ trayIcon }}</div><span style="font-size:13px">= {{ halfText }}</span></div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <div data-sheet style="background:var(--color-neutral-100);border:2px solid var(--color-divider);padding:var(--space-6);display:flex;flex-direction:column;gap:var(--space-4)">
+        <sc-if value="{{ showNameLine }}" hint-placeholder-val="{{ false }}">
+          <div style="display:grid;grid-template-columns:2fr 1fr;gap:var(--space-6);font-size:14px;padding-bottom:var(--space-2)">
+            <div style="border-bottom:1px solid var(--color-text);padding-bottom:4px">Name</div>
+            <div style="border-bottom:1px solid var(--color-text);padding-bottom:4px">Date</div>
+          </div>
+        </sc-if>
+        <h2 style="margin:0;color:{{ titleColor }}">{{ titleShow }}</h2>
+
+        <sc-if value="{{ isAxis }}" hint-placeholder-val="{{ true }}">
+          <svg data-el="graph" ref="{{ svgRef }}" viewBox="0 0 720 420" style="width:100%;height:auto;display:block;user-select:none;touch-action:{{ touch }};font-family:var(--font-body)">
+            <sc-for list="{{ grid }}" as="g">
+              <line x1="84" x2="704" y1="{{ g.y }}" y2="{{ g.y }}" style="stroke:var(--color-neutral-300);stroke-width:1"></line>
+            </sc-for>
+            <sc-for list="{{ cols }}" as="c">
+              <rect x="{{ c.hx }}" y="16" width="{{ c.hw }}" height="322" onPointerDown="{{ c.down }}" onPointerEnter="{{ c.enter }}" onPointerLeave="{{ c.leave }}" style="fill:{{ c.hitFill }};cursor:{{ c.cursor }}"></rect>
+            </sc-for>
+            <sc-if value="{{ isBar }}">
+              <sc-for list="{{ cols }}" as="c">
+                <rect x="{{ c.bx }}" y="{{ c.by }}" width="{{ c.bw }}" height="{{ c.bh }}" style="fill:{{ c.barFill }};pointer-events:none"></rect>
+                <sc-if value="{{ c.showHandle }}"><rect x="{{ c.bx }}" y="{{ c.hy }}" width="{{ c.bw }}" height="6" style="fill:var(--color-accent);pointer-events:none"></rect></sc-if>
+              </sc-for>
+            </sc-if>
+            <sc-if value="{{ isLine }}">
+              <polyline points="{{ linePts }}" style="fill:none;stroke:var(--color-text);stroke-width:3;pointer-events:none"></polyline>
+              <sc-for list="{{ cols }}" as="c">
+                <sc-if value="{{ c.hasPt }}"><circle cx="{{ c.cx }}" cy="{{ c.py }}" r="7" style="fill:{{ c.ptFill }};stroke:var(--color-neutral-100);stroke-width:2;pointer-events:none"></circle></sc-if>
+              </sc-for>
+            </sc-if>
+            <line x1="84" x2="84" y1="16" y2="338" style="stroke:var(--color-text);stroke-width:2"></line>
+            <line x1="84" x2="704" y1="338" y2="338" style="stroke:var(--color-text);stroke-width:2"></line>
+            {{ axisTexts }}
+          </svg>
+        </sc-if>
+
+        <sc-if value="{{ isPic }}" hint-placeholder-val="{{ false }}">
+          <div data-el="graph" style="display:grid;grid-template-columns:minmax(110px,190px) minmax(0,1fr);border-top:2px solid var(--color-text);border-bottom:2px solid var(--color-text)">
+            <div style="padding:var(--space-2) var(--space-3);font-weight:800;font-size:14px;border-right:2px solid var(--color-text);border-bottom:2px solid var(--color-text)">{{ xTitle }}</div>
+            <div style="padding:var(--space-2) var(--space-3);font-weight:800;font-size:14px;border-bottom:2px solid var(--color-text)">{{ yTitle }}</div>
+            <sc-for list="{{ picRows }}" as="r">
+              <div style="padding:var(--space-2) var(--space-3);border-right:2px solid var(--color-text);border-top:1px solid var(--color-divider);display:flex;align-items:center;gap:var(--space-2);font-size:16px"><span style="flex:1">{{ r.label }}</span><span style="font-size:12px;font-weight:800;color:var(--color-accent-700)">{{ r.mark }}</span></div>
+              <div data-row="{{ r.idx }}" style="min-height:{{ r.minH }}px;padding:var(--space-2) var(--space-3);border-top:1px solid var(--color-divider);display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:{{ r.bg }}">
+                <sc-for list="{{ r.pieces }}" as="p">
+                  <sc-if value="{{ p.half }}"><div onClick="{{ p.click }}" title="{{ p.tip }}" style="width:{{ p.w }}px;overflow:hidden;cursor:{{ p.cursor }}">{{ p.el }}</div></sc-if>
+                  <sc-if value="{{ p.full }}"><div onClick="{{ p.click }}" title="{{ p.tip }}" style="cursor:{{ p.cursor }}">{{ p.el }}</div></sc-if>
+                </sc-for>
+                <sc-if value="{{ r.empty }}"><span style="font-size:13px;color:var(--color-neutral-600)">{{ r.emptyText }}</span></sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <div data-el="key" style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);font-size:16px;padding:var(--space-1) 0">
+            <strong>Key:</strong>{{ keyIcon }}<span>= {{ keyText }}</span>
+            <sc-if value="{{ allowHalf }}"><span style="margin-left:var(--space-4);display:flex;align-items:center;gap:var(--space-2)"><span style="width:{{ halfW }}px;overflow:hidden">{{ keyIcon }}</span>= {{ halfText }}</span></sc-if>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isCircle }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-wrap:wrap;gap:var(--space-8);align-items:flex-start">
+            <svg data-el="graph" viewBox="0 0 400 400" style="flex:1 1 260px;width:100%;max-width:400px;height:auto;display:block;user-select:none;font-family:var(--font-body)">
+              <circle cx="200" cy="200" r="180" style="fill:var(--color-bg);stroke:var(--color-text);stroke-width:2"></circle>
+              <sc-for list="{{ slices }}" as="w"><path d="{{ w.d }}" style="fill:{{ w.fill }};stroke:var(--color-neutral-100);stroke-width:2"></path></sc-for>
+              {{ sliceTexts }}
+              <sc-for list="{{ wedges }}" as="w"><path d="{{ w.d }}" onClick="{{ w.click }}" style="fill:{{ w.fill }};stroke:var(--color-text);stroke-width:1.5;cursor:{{ w.cursor }}"></path></sc-for>
+            </svg>
+            <div data-el="key" style="flex:1 1 220px;display:flex;flex-direction:column;gap:var(--space-1)">
+              <div style="font-weight:800;font-size:15px;padding-bottom:var(--space-2);border-bottom:2px solid var(--color-text)">{{ legendHead }}</div>
+              <sc-for list="{{ legend }}" as="l">
+                <button onClick="{{ l.pick }}" style="display:flex;align-items:center;gap:var(--space-3);padding:var(--space-2);background:transparent;font:inherit;color:var(--color-text);text-align:left;cursor:{{ l.cursor }};border:2px solid {{ l.border }}">
+                  <span style="width:24px;height:24px;flex:none;border:1px solid var(--color-text);background:{{ l.color }}"></span>
+                  <span style="flex:1;font-size:16px">{{ l.label }}</span>
+                  <span style="font-size:13px;color:var(--color-neutral-700)">{{ l.count }}</span>
+                  <span style="font-size:12px;font-weight:800;color:var(--color-accent-700)">{{ l.mark }}</span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ printData }}" hint-placeholder-val="{{ false }}">
+          <table class="table" style="max-width:420px;margin-top:var(--space-4)">
+            <thead><tr><th>{{ colLabelHead }}</th><th>{{ colValHead }}</th></tr></thead>
+            <tbody><sc-for list="{{ printRows }}" as="r"><tr><td>{{ r.label }}</td><td>{{ r.value }}</td></tr></sc-for></tbody>
+          </table>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{ checkMsg }}" hint-placeholder-val="{{ false }}">
+        <div data-noprint style="display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);border-left:0;background:{{ checkBg }};color:{{ checkFg }};font-weight:800;font-size:16px">{{ checkIcon }}<span>{{ checkMsg }}</span></div>
+      </sc-if>
+    </section>
+  </main>
+</sc-if>
+
+  <sc-if value="{{ ghost }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;left:{{ ghost.x }}px;top:{{ ghost.y }}px;pointer-events:none;z-index:50;color:var(--color-accent);width:{{ ghost.w }}px;overflow:hidden">{{ trayIcon }}</div>
+  </sc-if>
+
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+    <div data-noprint style="position:fixed;left:var(--space-6);bottom:var(--space-6);z-index:60;padding:var(--space-3) var(--space-4);background:var(--color-text);color:var(--color-bg);font-size:14px;box-shadow:var(--shadow-md)">{{ toast }}</div>
+  </sc-if>
+
+  <sc-if value="{{ dlgShare }}" hint-placeholder-val="{{ false }}">
+    <div class="dialog-backdrop" data-noprint onClick="{{ closeDlg }}" style="z-index:70">
+      <div class="dialog" onClick="{{ stop }}" style="width:min(500px,100%)">
+        <div class="dialog-title">Share this graph</div>
+        <div class="seg" style="align-self:flex-start">
+          <sc-for list="{{ shareTabs }}" as="o"><label class="seg-opt"><input type="radio" name="stab" checked="{{ o.on }}" onChange="{{ o.pick }}">{{ o.label }}</label></sc-for>
+        </div>
+        <sc-if value="{{ showShareFill }}">
+          <div class="field"><label>Students will get</label>
+            <div class="seg">
+              <sc-for list="{{ shareFillOpts }}" as="o"><label class="seg-opt"><input type="radio" name="sfill" checked="{{ o.on }}" onChange="{{ o.pick }}">{{ o.label }}</label></sc-for>
+            </div>
+          </div>
+        </sc-if>
+        <div class="dialog-body">{{ shareNote }}</div>
+        <div style="display:flex;flex-direction:column;gap:2px;padding:var(--space-4);background:var(--color-bg);border-top:2px solid var(--color-text)">
+          <span style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-neutral-700)">Code</span>
+          <span style="font-family:var(--font-heading);font-weight:800;font-size:44px;letter-spacing:0.04em;line-height:1.1">{{ shareCode }}</span>
+        </div>
+        <div class="field"><label>Or send this link</label>
+          <div style="display:flex;gap:var(--space-2)"><input class="input" value="{{ shareLink }}" readOnly="{{ true }}"><button class="btn btn-secondary" onClick="{{ copyLink }}">{{ copyLabel }}{{ iconCopy }}</button></div>
+        </div>
+        <div class="dialog-actions"><button class="btn btn-primary" onClick="{{ closeDlg }}">Done</button></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ dlgJoin }}" hint-placeholder-val="{{ false }}">
+    <div class="dialog-backdrop" data-noprint onClick="{{ closeDlg }}" style="z-index:70">
+      <div class="dialog" onClick="{{ stop }}">
+        <div class="dialog-title">Open a shared graph</div>
+        <div class="dialog-body">Type the code your teacher or classmate gave you, or paste their link.</div>
+        <div class="field"><label>Code or link</label><input class="input" value="{{ joinText }}" onChange="{{ setJoin }}" onKeyDown="{{ joinKey }}" placeholder="e.g. KTM-482" style="font-size:20px;min-height:48px;text-transform:uppercase"></div>
+        <sc-if value="{{ joinErr }}"><p style="margin:0;font-size:13px;color:var(--color-accent-700)">{{ joinErr }}</p></sc-if>
+        <div class="dialog-actions"><button class="btn btn-secondary" onClick="{{ closeDlg }}">Cancel</button><button class="btn btn-primary" onClick="{{ doJoin }}">Open graph</button></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ dlgEmbed }}" hint-placeholder-val="{{ false }}">
+    <div class="dialog-backdrop" data-noprint onClick="{{ closeDlg }}" style="z-index:70">
+      <div class="dialog" onClick="{{ stop }}" style="width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto">
+        <div class="dialog-title">Copy &amp; embed</div>
+        <div class="dialog-body">Copy a picture to paste into Google Docs, Word, Slides or Seesaw. Use the embed code for a class website or learning platform.</div>
+        <div style="display:flex;flex-direction:column;border-top:2px solid var(--color-text)">
+          <sc-for list="{{ copyItems }}" as="c">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);padding:var(--space-3) 0;border-bottom:1px solid var(--color-divider)">
+              <span style="flex:1 1 200px;display:flex;flex-direction:column"><strong style="font-size:15px">{{ c.label }}</strong><span style="font-size:12px;color:var(--color-neutral-700)">{{ c.sub }}</span></span>
+              <button class="btn btn-secondary" onClick="{{ c.copy }}">Copy{{ iconCopy }}</button>
+              <sc-if value="{{ c.canDownload }}"><button class="btn btn-ghost" onClick="{{ c.download }}">Download{{ iconDownload }}</button></sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <div class="field"><label>Embed code</label>
+          <textarea class="input" readOnly="{{ true }}" value="{{ embedCode }}" style="font-family:ui-monospace,Menlo,monospace;font-size:12px;min-height:96px"></textarea>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center">
+          <button class="btn btn-primary" onClick="{{ copyEmbed }}">{{ embedCopyLabel }}{{ iconCode }}</button>
+          <span style="font-size:12px;color:var(--color-neutral-700)">The embedded graph shows the finished graph and updates only if you embed again.</span>
+        </div>
+        <div class="dialog-actions"><button class="btn btn-secondary" onClick="{{ closeDlg }}">Done</button></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ dlgPrint }}" hint-placeholder-val="{{ false }}">
+    <div class="dialog-backdrop" data-noprint onClick="{{ closeDlg }}" style="z-index:70">
+      <div class="dialog" onClick="{{ stop }}">
+        <div class="dialog-title">Print this graph</div>
+        <div style="display:flex;flex-direction:column;border-top:2px solid var(--color-text)">
+          <sc-for list="{{ printOpts }}" as="o">
+            <label class="radio" style="padding:var(--space-3) 0;border-bottom:1px solid var(--color-divider);align-items:flex-start"><input type="radio" name="popt" checked="{{ o.on }}" onChange="{{ o.pick }}"><span class="dot" style="margin-top:3px"></span><span style="display:flex;flex-direction:column"><strong>{{ o.label }}</strong><span style="font-size:13px;color:var(--color-neutral-700)">{{ o.sub }}</span></span></label>
+          </sc-for>
+        </div>
+        <div class="field"><label>Name and date lines</label>
+          <div class="seg">
+            <sc-for list="{{ nameOpts }}" as="o"><label class="seg-opt"><input type="radio" name="pname" checked="{{ o.on }}" onChange="{{ o.pick }}">{{ o.label }}</label></sc-for>
+          </div>
+        </div>
+        <div class="dialog-actions"><button class="btn btn-secondary" onClick="{{ closeDlg }}">Cancel</button><button class="btn btn-primary" onClick="{{ doPrint }}">Print{{ iconPrint }}</button></div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;showNumbers&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Graph&quot;},&quot;pictureSize&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:32,&quot;min&quot;:24,&quot;max&quot;:48,&quot;step&quot;:2,&quot;unit&quot;:&quot;px&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Graph&quot;},&quot;defaultRole&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;teacher&quot;,&quot;student&quot;],&quot;default&quot;:&quot;teacher&quot;,&quot;tsType&quot;:&quot;'teacher' | 'student'&quot;,&quot;section&quot;:&quot;Start&quot;}}">
+const THEMES = [
+  {id:'fruit', name:'Favorite Fruit', icon:'Apple', title:'Our Favorite Fruit', x:'Fruit', y:'Number of Students', unit:'students', rows:[['Apple',6],['Banana',4],['Grapes',8],['Orange',3],['Strawberry',5]]},
+  {id:'pets', name:'Pets at Home', icon:'Dog', title:'Pets We Have at Home', x:'Pet', y:'Number of Pets', unit:'pets', rows:[['Dog',10],['Cat',8],['Fish',4],['Bird',2],['Hamster',6]]},
+  {id:'weather', name:'Weather Watch', icon:'Sun', title:'Weather in March', x:'Weather', y:'Number of Days', unit:'days', rows:[['Sunny',12],['Cloudy',8],['Rainy',7],['Snowy',4]]},
+  {id:'school', name:'Getting to School', icon:'Bus', title:'How We Get to School', x:'Way to School', y:'Number of Students', unit:'students', rows:[['Bus',10],['Car',8],['Walk',4],['Bike',2]]},
+  {id:'recess', name:'Recess Games', icon:'Trophy', title:'Favorite Recess Games', x:'Game', y:'Number of Students', unit:'students', rows:[['Tag',7],['Soccer',6],['Jump Rope',4],['Swings',5],['Four Square',3]]},
+  {id:'icecream', name:'Ice Cream', icon:'IceCreamCone', title:'Favorite Ice Cream Flavors', x:'Flavor', y:'Number of Students', unit:'students', rows:[['Chocolate',9],['Vanilla',5],['Strawberry',4],['Mint',2]]},
+  {id:'lunch', name:'Lunch Choices', icon:'Pizza', title:'What We Picked for Lunch', x:'Lunch', y:'Number of Students', unit:'students', rows:[['Pizza',10],['Tacos',6],['Pasta',4],['Salad',2]]},
+  {id:'seasons', name:'Favorite Season', icon:'Leaf', title:'Our Favorite Season', x:'Season', y:'Number of Students', unit:'students', rows:[['Spring',5],['Summer',11],['Fall',6],['Winter',4]]},
+  {id:'books', name:'Books We Read', icon:'Book', title:'Books Our Class Read', x:'Month', y:'Number of Books', unit:'books', rows:[['Sep',10],['Oct',14],['Nov',18],['Dec',12],['Jan',20]]},
+  {id:'plant', name:'Bean Plant Growth', icon:'Sprout', title:'How Tall Our Bean Plant Grew', x:'Week', y:'Height (cm)', unit:'cm', rows:[['Week 1',2],['Week 2',5],['Week 3',9],['Week 4',14],['Week 5',18]]},
+  {id:'temp', name:'Temperature', icon:'Thermometer', title:'Afternoon Temperature This Week', x:'Day', y:'Temperature (°F)', unit:'degrees', rows:[['Mon',52],['Tue',58],['Wed',61],['Thu',55],['Fri',64]]},
+  {id:'lost', name:'Lost Teeth', icon:'Smile', title:'Teeth Lost This School Year', x:'Month', y:'Number of Teeth', unit:'teeth', rows:[['Sep',3],['Oct',5],['Nov',4],['Dec',6],['Jan',8]]}
+];
+const ICONS = ['Apple','Banana','Cherry','Grape','Carrot','Pizza','IceCreamCone','Sandwich','Cookie','Dog','Cat','Fish','Bird','Rabbit','Turtle','Bug','Sun','Cloud','CloudRain','Snowflake','Umbrella','Leaf','Flower','Sprout','TreePine','Book','Pencil','Bus','Car','Bike','Footprints','Trophy','Star','Heart','Smile','User','Music','Gift'];
+const TYPES = [
+  {id:'picture', name:'Picture Graph', icon:'Image', hint:'Drag pictures into rows', desc:'Pictures stand for numbers. A key shows what each picture is worth.'},
+  {id:'bar', name:'Bar Graph', icon:['ChartColumn','BarChart3'], hint:'Drag bars up to each number', desc:'Bars compare amounts. Read the height against the scale.'},
+  {id:'line', name:'Line Graph', icon:['ChartLine','LineChart'], hint:'Place points to show change', desc:'Points joined by a line show how something changes over time.'},
+  {id:'circle', name:'Circle Graph', icon:['ChartPie','PieChart'], hint:'Color parts of a whole', desc:'Slices show how a whole is split into parts.'}
+];
+const LINE_THEMES = ['books','plant','temp','lost'];
+const COLORS = ['var(--color-accent)','var(--color-neutral-900)','var(--color-accent-300)','var(--color-neutral-500)','var(--color-accent-800)','var(--color-neutral-300)','var(--color-neutral-700)','var(--color-accent-100)'];
+const LABEL_INK = ['var(--color-bg)','var(--color-bg)','var(--color-text)','var(--color-text)','var(--color-bg)','var(--color-text)','var(--color-bg)','var(--color-text)'];
+const KEY = 'graphlab.v1', CODES = 'graphlab.codes';
+const PERSIST = ['role','type','source','themeId','title','xTitle','yTitle','unit','icon','rows','step','max','picScale','mode','fill','circleLabel','pick'];
+const X0=84, X1=704, Y0=16, Y1=338;
+const sugStep = m => m<=10?1:m<=20?2:m<=50?5:10;
+const sugPic = m => m<=8?1:m<=20?2:m<=50?5:10;
+const emptyFill = () => ({bar:[], line:[], pic:[], circle:[]});
+const trunc = (t,n) => t.length>n ? t.slice(0,n-1)+'…' : t;
+const humanName = n => n.replace(/([a-z])([A-Z])/g,'$1 $2');
+
+function fromTheme(t){
+  const m = Math.max(...t.rows.map(r=>r[1]));
+  return {source:'theme', themeId:t.id, title:t.title, xTitle:t.x, yTitle:t.y, unit:t.unit, icon:t.icon,
+    rows:t.rows.map(([label,value])=>({label, value:String(value)})),
+    step:sugStep(m), max:'', picScale:sugPic(m), fill:emptyFill(), check:null, survey:false};
+}
+function arc(cx,cy,r,a0,a1){
+  if (a1-a0 >= Math.PI*2-1e-6) return `M ${cx-r} ${cy} A ${r} ${r} 0 1 1 ${cx+r} ${cy} A ${r} ${r} 0 1 1 ${cx-r} ${cy} Z`;
+  const p = a => [cx+r*Math.cos(a), cy+r*Math.sin(a)];
+  const [x0,y0]=p(a0),[x1,y1]=p(a1);
+  return `M ${cx} ${cy} L ${x0} ${y0} A ${r} ${r} 0 ${a1-a0>Math.PI?1:0} 1 ${x1} ${y1} Z`;
+}
+
+class Component extends DCLogic {
+  svgRef = React.createRef();
+  state = this.initState();
+
+  initState(){
+    const role = this.props.defaultRole ?? 'teacher';
+    return {role, type:'bar', mode: role==='student'?'fill':'auto', ...fromTheme(THEMES[0]), pick:0, circleLabel:'number',
+      dialog:null, shareTab:'view', shareFill:true, share:null, copied:false, joinText:'', joinErr:'',
+      printOpt:'key', printName:true, printing:null, drag:null, screen:'landing', embed:false, embedCopied:false, hoverRow:-1, hoverCol:-1, toast:''};
+  }
+
+  componentDidMount(){
+    const wait = () => { if (window.lucide) this.forceUpdate(); else this._t = setTimeout(wait, 120); };
+    wait();
+    const m = (location.hash||'').match(/g=([^&]+)/);
+    let loaded = false;
+    const emb = /embed=1/.test(location.hash||'');
+    if (m){ const p = this.decode(m[1]); if (p){ this.applyShared(p, emb); loaded = true; } }
+    if (!loaded){ try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.rows) this.setState(s); } catch(e){} }
+    this._ap = () => this.setState({printing:null});
+    window.addEventListener('afterprint', this._ap);
+  }
+  componentWillUnmount(){ clearTimeout(this._t); clearTimeout(this._tt); window.removeEventListener('afterprint', this._ap); }
+  componentDidUpdate(){
+    const o = {}; PERSIST.forEach(k => o[k] = this.state[k]);
+    try { localStorage.setItem(KEY, JSON.stringify(o)); } catch(e){}
+  }
+
+  ic(names, size=18){
+    const L = window.lucide;
+    if (!L) return React.createElement('span', {style:{display:'inline-block', width:size, height:size, flex:'none'}});
+    const set = L.icons || L;
+    let node = null;
+    for (const n of [].concat(names)) { if (set[n]) { node = set[n]; break; } }
+    if (!node) node = set.Star;
+    const kids = node[0] === 'svg' ? node[2] : node;
+    return React.createElement('svg', {width:size, height:size, viewBox:'0 0 24 24', fill:'none', stroke:'currentColor', strokeWidth:2, strokeLinecap:'round', strokeLinejoin:'round', style:{display:'block', flex:'none'}},
+      kids.map(([t,a],k) => React.createElement(t, {...a, key:k})));
+  }
+
+  toastMsg(t){ clearTimeout(this._tt); this.setState({toast:t}); this._tt = setTimeout(()=>this.setState({toast:''}), 2600); }
+
+  vals(){ return this.state.rows.map(r => Math.max(0, Number(r.value)||0)); }
+  scale(){
+    const s = this.state, vals = this.vals();
+    const step = Number(s.step)||1, mv = Math.max(0, ...vals);
+    const auto = mv>0 ? Math.ceil(mv/step)*step : step*5;
+    const m = Number(s.max);
+    return {step, auto, max: m>0 ? Math.max(m, step) : auto};
+  }
+  rep(v, s){
+    const full = Math.floor(v/s+1e-9), rem = v-full*s;
+    if (s>1 && s%2===0 && rem >= s/2-1e-9) return full*s + s/2;
+    return full*s;
+  }
+  pieces(u, s){
+    const full = Math.floor(u/s+1e-9), rem = u-full*s;
+    const arr = Array(full).fill(false);
+    if (rem > 1e-9) arr.push(true);
+    return arr;
+  }
+
+  setRole(role){ this.setState({role, mode: role==='student'?'fill':'auto', check:null}); }
+  setRow(i,k,v){ this.setState(s => { const rows = s.rows.map((r,j)=> j===i ? {...r,[k]:v} : r); return {rows, check:null}; }); }
+  addRow(){ this.setState(s => s.rows.length>=8 ? null : {rows:[...s.rows, {label:'', value:''}], check:null}); }
+  delRow(i){
+    this.setState(s => {
+      if (s.rows.length<=2) return null;
+      const cut = a => a.filter((_,j)=>j!==i);
+      return {rows:cut(s.rows), fill:{bar:cut(s.fill.bar), line:cut(s.fill.line), pic:cut(s.fill.pic), circle:[]}, check:null, pick:0};
+    });
+  }
+  useBlank(){
+    this.setState({source:'mine', themeId:null, title:'', xTitle:'', yTitle:'', unit:'', icon:'Star',
+      rows:[0,1,2,3].map(()=>({label:'', value:''})), step:1, max:'', picScale:1, fill:emptyFill(), check:null, survey:false});
+  }
+  bump(i,d){ this.setState(s => { const rows = s.rows.map((r,j)=> j===i ? {...r, value:String(Math.max(0,(Number(r.value)||0)+d))} : r); return {rows, check:null}; }); }
+
+  valFromY(cy){
+    const el = this.svgRef.current; if (!el) return 0;
+    const r = el.getBoundingClientRect();
+    const y = (cy - r.top) * (420 / r.height);
+    const {max, step} = this.scale();
+    const snap = max>100 ? step/2 : 1;
+    let v = Math.round(((Y1 - y)/(Y1 - Y0)*max)/snap)*snap;
+    return Math.max(0, Math.min(max, v));
+  }
+  colDown(i, e){
+    e.preventDefault();
+    const set = cy => { const v = this.valFromY(cy); this.setState(st => { const arr = [...st.fill[st.type]]; arr[i] = v; return {fill:{...st.fill, [st.type]:arr}, check:null}; }); };
+    set(e.clientY);
+    const mv = ev => set(ev.clientY);
+    const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+  }
+  picDown(half, e){
+    e.preventDefault();
+    const rowAt = (x,y) => { const el = document.elementFromPoint(x,y); const r = el && el.closest && el.closest('[data-row]'); return r ? Number(r.getAttribute('data-row')) : -1; };
+    this.setState({drag:{half, x:e.clientX, y:e.clientY}, hoverRow:-1});
+    const mv = ev => this.setState({drag:{half, x:ev.clientX, y:ev.clientY}, hoverRow:rowAt(ev.clientX, ev.clientY)});
+    const up = ev => {
+      window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up);
+      const row = rowAt(ev.clientX, ev.clientY);
+      this.setState(st => {
+        const out = {drag:null, hoverRow:-1};
+        if (row >= 0){ const s = Number(st.picScale); const pic = [...st.fill.pic]; pic[row] = (pic[row]||0) + (half ? s/2 : s); out.fill = {...st.fill, pic}; out.check = null; }
+        return out;
+      });
+    };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+  }
+  removePiece(i){
+    this.setState(st => {
+      const s = Number(st.picScale), u = st.fill.pic[i]||0, full = Math.floor(u/s+1e-9), rem = u-full*s;
+      const pic = [...st.fill.pic]; pic[i] = Math.max(0, rem>1e-9 ? u-rem : u-s);
+      return {fill:{...st.fill, pic}, check:null};
+    });
+  }
+  paint(k){
+    this.setState(st => { const c = [...st.fill.circle]; c[k] = c[k]===st.pick ? null : st.pick; return {fill:{...st.fill, circle:c}, check:null}; });
+  }
+  circleParts(total){ return total<=30 ? total : 20; }
+
+  doCheck(){
+    const s = this.state, vals = this.vals(), t = s.type;
+    let res;
+    if (t==='bar' || t==='line') res = vals.map((v,i) => s.fill[t][i] === v);
+    else if (t==='picture') res = vals.map((v,i) => Math.abs((s.fill.pic[i]||0) - this.rep(v, Number(s.picScale))) < 1e-6);
+    else {
+      const total = vals.reduce((a,b)=>a+b,0), N = this.circleParts(total);
+      res = vals.map((v,i) => { const exp = total<=30 ? v : Math.round(v/total*20); return s.fill.circle.slice(0,N).filter(c=>c===i).length === exp; });
+    }
+    this.setState({check:{type:t, res}});
+  }
+
+  encode(p){ return btoa(unescape(encodeURIComponent(JSON.stringify(p)))); }
+  decode(str){ try { return JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(str))))); } catch(e){ return null; } }
+  makeShare(){
+    const s = this.state, kind = s.shareTab;
+    const p = {k:kind, from:s.role, type:s.type, title:s.title, xTitle:s.xTitle, yTitle:s.yTitle, unit:s.unit, icon:s.icon, step:s.step, max:s.max, picScale:s.picScale, circleLabel:s.circleLabel, rows:s.rows};
+    if (kind==='view'){
+      if (s.role==='teacher') p.f = s.shareFill ? 1 : 0;
+      else { p.mode = s.mode; p.fill = s.fill; }
+    }
+    const L = 'ABCDEFGHJKMNPQRSTUVWXYZ';
+    const code = [0,1,2].map(()=>L[Math.floor(Math.random()*L.length)]).join('') + '-' + String(Math.floor(100+Math.random()*900));
+    try { const all = JSON.parse(localStorage.getItem(CODES)||'{}'); all[code] = p; localStorage.setItem(CODES, JSON.stringify(all)); } catch(e){}
+    const link = location.href.split('#')[0] + '#g=' + encodeURIComponent(this.encode(p));
+    this.setState({share:{code, link}, copied:false});
+  }
+  applyShared(p, embed){
+    const base = {type:p.type||'bar', title:p.title||'', xTitle:p.xTitle||'', yTitle:p.yTitle||'', unit:p.unit||'', icon:p.icon||'Star',
+      step:p.step||1, max:p.max||'', picScale:p.picScale||1, circleLabel:p.circleLabel||'number', rows:p.rows||[], source:'mine', themeId:null,
+      check:null, fill:emptyFill(), survey:false, dialog:null, joinText:'', joinErr:'', screen:'builder', embed:!!embed};
+    if (p.k==='collect'){ base.rows = base.rows.map(r=>({...r, value:'0'})); base.survey = true; base.mode = 'auto'; }
+    else if (p.f){ base.mode = 'fill'; }
+    else { base.mode = p.mode || 'auto'; if (p.fill) base.fill = p.fill; }
+    this.setState(base);
+    if (embed) return;
+    this.toastMsg(p.k==='collect' ? 'Survey opened — tap a choice to add a vote.' : p.f ? 'Graph opened — fill it in, then check it.' : 'Shared graph opened.');
+  }
+  doJoin(){
+    const t = (this.state.joinText||'').trim();
+    if (!t) return this.setState({joinErr:'Type a code first.'});
+    const m = t.match(/g=([^&\s]+)/);
+    let p = m ? this.decode(m[1]) : null;
+    if (!p){ try { const all = JSON.parse(localStorage.getItem(CODES)||'{}'); const c = t.toUpperCase().replace(/\s/g,''); p = all[c] || all[c.replace(/^([A-Z]{3})(\d{3})$/,'$1-$2')]; } catch(e){} }
+    if (!p) return this.setState({joinErr:"We couldn't find that code. Check the letters and numbers and try again."});
+    this.applyShared(p);
+  }
+  embedCode(){
+    const s = this.state;
+    const p = {k:'view', type:s.type, title:s.title, xTitle:s.xTitle, yTitle:s.yTitle, unit:s.unit, icon:s.icon, step:s.step, max:s.max, picScale:s.picScale, circleLabel:s.circleLabel, rows:s.rows, mode:'auto'};
+    const src = location.href.split('#')[0] + '#g=' + encodeURIComponent(this.encode(p)) + '&embed=1';
+    const h = s.type==='circle' ? 560 : s.type==='picture' ? 120 + s.rows.length*56 + 120 : 600;
+    return '<iframe src="' + src + '" width="760" height="' + h + '" style="border:0;max-width:100%" title="' + (s.title||'Graph').replace(/"/g,'&quot;') + '"></iframe>';
+  }
+  async copyEl(sel, download){
+    const el = document.querySelector(sel);
+    const H = window.htmlToImage;
+    if (!el) return this.toastMsg('Nothing to copy for this graph.');
+    if (!H) return this.toastMsg('Still loading — try again in a moment.');
+    const name = (this.state.title||'graph').replace(/[^a-z0-9]+/gi,'-').toLowerCase() + '.png';
+    const save = blob => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); this.toastMsg('Picture downloaded.'); };
+    try {
+      const blob = await H.toBlob(el, {pixelRatio:2, backgroundColor:'#ffffff'});
+      if (download || !navigator.clipboard || !window.ClipboardItem) return save(blob);
+      try { await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]); this.toastMsg('Copied. Paste it into your document.'); }
+      catch(e){ save(blob); }
+    } catch(e){ this.toastMsg('Sorry, that picture could not be made.'); }
+  }
+  async copyTable(){
+    const s = this.state;
+    const esc = t => String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    const h1 = s.xTitle||'Category', h2 = s.yTitle||'Number';
+    const html = '<table border="1" cellpadding="6" style="border-collapse:collapse;font-family:Arial,sans-serif"><caption><b>' + esc(s.title) + '</b></caption><tr><th>' + esc(h1) + '</th><th>' + esc(h2) + '</th></tr>' + s.rows.map(r=>'<tr><td>'+esc(r.label)+'</td><td>'+esc(r.value)+'</td></tr>').join('') + '</table>';
+    const tsv = [h1+'\t'+h2, ...s.rows.map(r=>r.label+'\t'+r.value)].join('\n');
+    try {
+      if (window.ClipboardItem) await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}), 'text/plain':new Blob([tsv],{type:'text/plain'})})]);
+      else await navigator.clipboard.writeText(tsv);
+      this.toastMsg('Table copied. Paste it into your document.');
+    } catch(e){ this.toastMsg('Copy was blocked by the browser.'); }
+  }
+  doPrint(){
+    this.setState(s => ({printing:s.printOpt, dialog:null}), () => setTimeout(() => window.print(), 120));
+  }
+
+  renderVals(){
+    const s = this.state, P = this.props, ic = (n,z) => this.ic(n,z);
+    const type = s.type, rows = s.rows, n = rows.length || 1;
+    const vals = this.vals();
+    const {step, max, auto} = this.scale();
+    const blank = s.printing==='blank' || s.printing==='blankdata';
+    const keyMode = s.printing==='key' || s.mode==='auto';
+    const fillMode = s.mode==='fill' && !s.printing;
+    const chk = s.check && s.check.type===type ? s.check.res : null;
+    const isAxis = type==='bar' || type==='line', isPic = type==='picture', isCircle = type==='circle';
+    const unit = s.unit || 'votes';
+    const ps = Number(s.picScale)||1, psz = P.pictureSize ?? 32;
+    const allowHalf = ps>1 && ps%2===0;
+    const opt = (list, cur, fn, name) => list.map(([id,label]) => ({label, on:cur===id, pick:()=>fn(id)}));
+    const trash = ic('Trash2',16);
+
+    // axis graph
+    const yOf = v => Y1 - (v/max)*(Y1-Y0);
+    const grid = [];
+    const gStep = max/step > 40 ? step*Math.ceil(max/step/40) : step;
+    for (let v=0; v<=max+1e-9; v+=gStep) grid.push({y:yOf(v), ly:yOf(v)+5, label:String(+v.toFixed(2))});
+    const colW = (X1-X0)/n, bw = Math.min(colW*0.56, 90);
+    const disp = isAxis ? (blank ? rows.map(()=>null) : keyMode ? vals : rows.map((_,i)=> s.fill[type][i] ?? null)) : [];
+    const cols = isAxis ? rows.map((r,i) => {
+      const cx = X0+colW*(i+0.5), v = disp[i], has = v!=null, y = has ? yOf(v) : Y1, wrong = chk && !chk[i];
+      return {cx, hx:X0+colW*i, hw:colW, label:trunc(r.label||'—', n>6?10:14),
+        bx:cx-bw/2, bw, by:y, bh:Math.max(0,Y1-y), barFill: wrong?'var(--color-accent)':'var(--color-text)',
+        showHandle: fillMode && type==='bar', hy:y-3,
+        hasPt:has, py:y, ptFill: wrong?'var(--color-accent)':'var(--color-text)',
+        num: has?String(v):'', showNum: !!(has && v>0 && (P.showNumbers || wrong)), ny: type==='line'? y-14 : y-10,
+        hitFill: fillMode && s.hoverCol===i ? 'var(--color-neutral-200)' : 'transparent',
+        cursor: fillMode ? (type==='bar'?'ns-resize':'crosshair') : 'default',
+        down: fillMode ? e => this.colDown(i,e) : null,
+        enter: fillMode ? () => this.setState({hoverCol:i}) : null,
+        leave: fillMode ? () => this.setState({hoverCol:-1}) : null};
+    }) : [];
+    const T = (key, props, txt) => React.createElement('text', {key, ...props, style:{fill:'var(--color-text)', fontSize:14, pointerEvents:'none', ...(props.style||{})}}, txt);
+    const axisTexts = isAxis ? React.createElement('g', null, [
+      ...grid.map((g,k) => T('g'+k, {x:74, y:g.ly, style:{textAnchor:'end'}}, g.label)),
+      ...cols.map((c,k) => T('c'+k, {x:c.cx, y:362, style:{textAnchor:'middle'}}, c.label)),
+      ...cols.filter(c=>c.showNum).map((c,k) => T('n'+k, {x:c.cx, y:c.ny, style:{textAnchor:'middle', fontWeight:800}}, c.num)),
+      T('xt', {x:394, y:400, style:{textAnchor:'middle', fontSize:16, fontWeight:800}}, s.xTitle),
+      T('yt', {x:-177, y:24, transform:'rotate(-90)', style:{textAnchor:'middle', fontSize:16, fontWeight:800}}, s.yTitle)
+    ]) : null;
+    const linePts = cols.filter(c=>c.hasPt).map(c=>`${c.cx},${c.py}`).join(' ');
+
+    // picture graph
+    const picUnits = blank ? rows.map(()=>0) : keyMode ? vals.map(v=>this.rep(v,ps)) : rows.map((_,i)=> s.fill.pic[i]||0);
+    const picIcon = ic(s.icon, psz);
+    const picRows = isPic ? rows.map((r,i) => {
+      const pcs = this.pieces(picUnits[i], ps);
+      return {label:r.label||'—', idx:String(i), minH: psz+16,
+        bg: s.drag && s.hoverRow===i ? 'var(--color-accent-100)' : 'transparent',
+        mark: chk ? (chk[i] ? 'Correct' : 'Look again') : '',
+        empty: pcs.length===0 && fillMode, emptyText: s.drag ? 'Drop here' : 'Drag pictures here',
+        pieces: pcs.map(half => ({half, full:!half, el:picIcon, w:psz/2, cursor: fillMode?'pointer':'default', tip: fillMode?'Tap to remove':'',
+          click: fillMode ? () => this.removePiece(i) : null}))};
+    }) : [];
+    const keyText = `${ps} ${ps===1 ? unit.replace(/s$/,'') : unit}`;
+    const halfText = `${ps/2} ${ps/2===1 ? unit.replace(/s$/,'') : unit}`;
+    const picFit = vals.every(v => this.rep(v,ps)===v);
+
+    // circle graph
+    const total = vals.reduce((a,b)=>a+b,0);
+    const N = this.circleParts(total);
+    let slices = [], wedges = [];
+    if (isCircle){
+      const showWedges = fillMode || (blank && total<=30);
+      if (showWedges && N>0){
+        const a = Math.PI*2/N;
+        for (let k=0;k<N;k++){
+          const c = fillMode ? s.fill.circle[k] : null;
+          wedges.push({d: arc(200,200,180,-Math.PI/2+k*a,-Math.PI/2+(k+1)*a), fill: c!=null ? COLORS[c%8] : 'var(--color-bg)', cursor: fillMode?'pointer':'default', click: fillMode ? () => this.paint(k) : null});
+        }
+      } else if (!blank && total>0){
+        let a0 = -Math.PI/2;
+        vals.forEach((v,i) => {
+          if (v<=0) return;
+          const a1 = a0 + v/total*Math.PI*2, mid = (a0+a1)/2, rr = v===total ? 0 : 112;
+          const text = s.circleLabel==='percent' ? Math.round(v/total*100)+'%' : s.circleLabel==='fraction' ? `${v}/${total}` : String(v);
+          slices.push({d:arc(200,200,180,a0,a1), fill:COLORS[i%8], tc:LABEL_INK[i%8], lx:200+rr*Math.cos(mid), ly:200+rr*Math.sin(mid), text, showLabel: v/total>=0.05});
+          a0 = a1;
+        });
+      }
+    }
+    const sliceTexts = React.createElement('g', null, slices.filter(w=>w.showLabel).map((w,k) =>
+      React.createElement('text', {key:k, x:w.lx, y:w.ly, style:{textAnchor:'middle', dominantBaseline:'middle', fontSize:18, fontWeight:800, fill:w.tc, pointerEvents:'none'}}, w.text)));
+    const painted = rows.map((_,i) => s.fill.circle.slice(0,N).filter(c=>c===i).length);
+    const legend = isCircle ? rows.map((r,i) => ({label:r.label||'—', color:COLORS[i%8],
+      pick: fillMode ? () => this.setState({pick:i}) : null, cursor: fillMode?'pointer':'default',
+      border: fillMode && s.pick===i ? 'var(--color-text)' : 'transparent',
+      count: blank ? '' : fillMode ? `${painted[i]} colored` : (s.circleLabel==='percent' ? (total?Math.round(vals[i]/total*100):0)+'%' : s.circleLabel==='fraction' ? `${vals[i]}/${total}` : String(vals[i])),
+      mark: chk ? (chk[i] ? 'Correct' : 'Look again') : ''})) : [];
+
+    // check message
+    let checkMsg = '', checkOk = false;
+    if (chk){
+      const wrong = rows.filter((_,i)=>!chk[i]).map(r=>r.label||'—');
+      checkOk = wrong.length===0;
+      checkMsg = checkOk ? `All ${rows.length} correct. Great graphing!` : `${rows.length-wrong.length} of ${rows.length} correct. Look again at: ${wrong.join(', ')}.`;
+    }
+
+    const fillHints = {
+      bar:'Drag each bar up until it lines up with the right number on the side.',
+      line:'Tap above each label to place a point, then drag it to the right number. The points join into a line.',
+      picture:`Drag pictures into each row. Each picture = ${keyText}.${allowHalf?' Use a half picture for '+halfText+'.':''} Tap a picture to take it away.`,
+      circle: total>0 ? `Pick a color in the key, then tap parts of the circle. The circle has ${N} parts — each part is ${total<=30 ? '1 '+unit.replace(/s$/,'') : '5%'}.` : 'Add numbers to your table first.'
+    };
+
+    const tally = v => { const out = []; for (let k=0;k<Math.floor(v/5);k++) out.push({t:'||||', deco:'line-through'}); if (v%5) out.push({t:'|'.repeat(v%5), deco:'none'}); return out; };
+
+    const isTeacher = s.role==='teacher';
+    const shareNote = s.shareTab==='collect'
+      ? 'Each person or group opens the survey on their device and taps a choice for every vote. When they are done, they share their graph back.'
+      : isTeacher ? (s.shareFill ? 'Students open the link or type the code under “Join with a code”. They get the data and a blank graph to fill in and check.' : 'Students open the link or type the code to see the finished graph.')
+      : 'Give this code to your teacher or a classmate so they can see your graph.';
+
+    const choice = (on, label, desc, iconEl, pick) => ({label, desc, iconEl, pick, on,
+      bg:on?'var(--color-accent)':'transparent', fg:on?'var(--color-bg)':'var(--color-text)', sub:on?'var(--color-bg)':'var(--color-neutral-700)', border:on?'var(--color-accent)':'var(--color-neutral-300)'});
+    const typeName = (TYPES.find(t=>t.id===type)||TYPES[0]).name;
+    const themeObj = THEMES.find(t=>t.id===s.themeId);
+    const hasKey = isPic || isCircle;
+    return {
+      isLanding: s.screen==='landing' && !s.embed, isSetup: s.screen==='setup' && !s.embed, isBuilder: s.screen==='builder' || s.embed,
+      embedAttr: s.embed ? '1' : '0',
+      goSetup: () => { this.setState({screen:'setup', dialog:null}); window.scrollTo(0,0); },
+      goHome: e => { if (e && e.preventDefault) e.preventDefault(); this.setState({screen:'landing'}); window.scrollTo(0,0); },
+      iconArrow: ic('ArrowRight',18), iconCode: ic('Code',16), iconDownload: ic('Download',16),
+      landTypes: TYPES.map(t => ({name:t.name, desc:t.desc, iconEl:ic(t.icon,44), go:()=>{ this.setState({type:t.id, screen:'setup'}); window.scrollTo(0,0); }})),
+      steps: [
+        {n:'01', h:'Choose a graph', p:'Picture, bar, line or circle. Switch any time and your data comes with you.'},
+        {n:'02', h:'Add your data', p:'Pick a theme like Favorite Fruit or Weather Watch, type your own numbers, or collect votes with tally marks.'},
+        {n:'03', h:'Label and scale', p:'Add a title, axis labels and a scale or picture key that fits the numbers.'},
+        {n:'04', h:'Fill it in and share', p:'Drag bars, plot points, place pictures and color slices. Check the answer, then print, share or embed.'}
+      ],
+      audiences: [
+        {h:'For teachers', items:[
+          {icon:ic('Printer',18), t:'Print answer keys and blank worksheets with name and date lines.'},
+          {icon:ic('Share2',18), t:'Send a graph to the class with a short code or a link.'},
+          {icon:ic('Code',18), t:'Copy graphs into slides and documents, or embed them on a class site.'}]},
+        {h:'For students', items:[
+          {icon:ic('Hand',18), t:'Fill in graphs yourself and check your work.'},
+          {icon:ic('ClipboardList',18), t:'Collect data from classmates with tally marks.'},
+          {icon:ic('Send',18), t:'Share your finished graph with your teacher.'}]}
+      ],
+      setupRows: [
+        {n:'01', h:'Who’s graphing?', p:'Students start with a blank graph to fill in.', opts:[
+          choice(s.role==='teacher','Teacher','Make graphs, answer keys and worksheets', ic('GraduationCap',26), ()=>this.setState({role:'teacher'})),
+          choice(s.role==='student','Student','Build and fill in your own graph', ic('Backpack',26), ()=>this.setState({role:'student'}))]},
+        {n:'02', h:'What kind of graph?', p:'You can switch later.', opts: TYPES.map(t => choice(type===t.id, t.name, t.hint, ic(t.icon,26), ()=>this.setState({type:t.id})))},
+        {n:'03', h:'Where does the data come from?', p:'Themes come with real-feeling class data.', opts:[
+          choice(s.source==='theme','Use a theme','Ready-made data kids know', ic('Sparkles',26), ()=>this.setState(fromTheme(themeObj || THEMES[0]))),
+          choice(s.source==='mine','Use my own data','Type it in or collect votes', ic('PencilLine',26), ()=>this.useBlank())]}
+      ],
+      startBuild: () => { this.setState(st => ({screen:'builder', mode: st.role==='student'?'fill':'auto', check:null})); window.scrollTo(0,0); },
+      setupSummary: `${s.role==='student'?'Student':'Teacher'} · ${typeName} · ${s.source==='theme' && themeObj ? themeObj.name : 'My own data'}`,
+      openEmbed: () => this.setState({dialog:'embed', embedCopied:false}),
+      dlgEmbed: s.dialog==='embed',
+      copyItems: [
+        {label:'Whole graph', sub:'Title, graph and key together', canDownload:true, copy:()=>this.copyEl('[data-sheet]'), download:()=>this.copyEl('[data-sheet]',true)},
+        {label:'Graph only', sub:'Just the graph, no title', canDownload:true, copy:()=>this.copyEl('[data-el="graph"]'), download:()=>this.copyEl('[data-el="graph"]',true)},
+        ...(hasKey ? [{label:'Key', sub: isPic ? 'The picture key' : 'The color key', canDownload:true, copy:()=>this.copyEl('[data-el="key"]'), download:()=>this.copyEl('[data-el="key"]',true)}] : []),
+        {label:'Data table', sub:'Pastes as a real table you can edit', canDownload:false, copy:()=>this.copyTable(), download:null}
+      ],
+      embedCode: s.dialog==='embed' ? this.embedCode() : '',
+      embedCopyLabel: s.embedCopied ? 'Copied' : 'Copy embed code',
+      copyEmbed: () => { navigator.clipboard && navigator.clipboard.writeText(this.embedCode()).then(()=>this.setState({embedCopied:true})).catch(()=>{}); },
+      roleOpts: opt([['teacher','Teacher'],['student','Student']], s.role, id=>this.setRole(id)),
+      openJoin: () => this.setState({dialog:'join', joinErr:''}),
+      openShare: () => this.setState({dialog:'share', shareTab:'view'}, () => this.makeShare()),
+      openPrint: () => this.setState({dialog:'print'}),
+      shareBtnLabel: isTeacher ? 'Share with class' : 'Share',
+      iconKey: ic('KeyRound',16), iconShare: ic('Share2',16), iconPrint: ic('Printer',16), iconPlus: ic('Plus',16), iconHand: ic('Hand',16), iconCheck: ic('Check',16), iconReset: ic('RotateCcw',16), iconCopy: ic('Copy',16),
+      types: TYPES.map(t => { const on = t.id===type; return {name:t.name, hint:t.hint, iconEl:ic(t.icon,22), bg:on?'var(--color-accent)':'transparent', fg:on?'var(--color-bg)':'var(--color-text)', sub:on?'var(--color-bg)':'var(--color-neutral-700)', hov:on?'var(--color-accent-600)':'var(--color-neutral-200)', pick:()=>this.setState({type:t.id, check:null})}; }),
+
+      sourceOpts: opt([['theme','Use a theme'],['mine','Use my own data']], s.source, id => id==='mine' ? this.useBlank() : this.setState(fromTheme(THEMES.find(t=>t.id===s.themeId) || THEMES[0]))),
+      isTheme: s.source==='theme', isMine: s.source==='mine',
+      themes: THEMES.map(t => { const on = s.themeId===t.id; return {name:t.name, iconEl:ic(t.icon,18), sub: LINE_THEMES.includes(t.id) ? 'Good for line graphs' : t.rows.slice(0,3).map(r=>r[0]).join(', ')+'…', bg:on?'var(--color-accent-100)':'transparent', border:on?'var(--color-accent)':'var(--color-neutral-300)', pick:()=>this.setState(fromTheme(t))}; }),
+      survey: s.survey, notSurvey: !s.survey,
+      colLabelHead: s.xTitle || 'Category', colValHead: isPic ? 'Number' : (s.yTitle && s.yTitle.length<12 ? s.yTitle : 'Number'),
+      dataRows: rows.map((r,i) => ({label:r.label, value:r.value, ph:`Choice ${i+1}`, showSwatch:isCircle, swatch:COLORS[i%8], trash, noDel:rows.length<=2,
+        setLabel:e=>this.setRow(i,'label',e.target.value), setValue:e=>this.setRow(i,'value',e.target.value), del:()=>this.delRow(i)})),
+      addRow: () => this.addRow(), noAdd: rows.length>=8,
+      startSurvey: () => this.setState({survey:true}), stopSurvey: () => this.setState({survey:false}),
+      surveyRows: rows.map((r,i) => ({label:r.label||`Choice ${i+1}`, count:String(vals[i]), tally:tally(vals[i]), add:()=>this.bump(i,1), sub:()=>this.bump(i,-1)})),
+
+      title:s.title, xTitle:s.xTitle, yTitle:s.yTitle, unit:s.unit,
+      setTitle:e=>this.setState({title:e.target.value}), setX:e=>this.setState({xTitle:e.target.value}), setY:e=>this.setState({yTitle:e.target.value}), setUnit:e=>this.setState({unit:e.target.value}),
+      xFieldLabel: isAxis ? 'Label along the bottom (x-axis)' : isPic ? 'Heading for the categories' : 'Heading for the key',
+      yFieldLabel: isAxis ? 'Label up the side (y-axis)' : 'Heading for the pictures',
+      showYField: !isCircle, showUnitField: isPic || isCircle,
+
+      scaleHead: isPic ? 'Scale & key' : isCircle ? 'Slice labels' : 'Scale',
+      isAxis, isBar:type==='bar', isLine:type==='line', isPic, isCircle,
+      stepOpts: [1,2,5,10].map(v => ({label:String(v), on:step===v, pick:()=>this.setState({step:v, check:null})})),
+      maxVal: s.max, maxPh: `Auto (${auto})`, setMax: e => this.setState({max:e.target.value}),
+      scaleTip: max/step>25 ? `That's ${Math.round(max/step)} lines to count. Try counting by a bigger number.` : (Math.max(...vals)>max ? 'Some numbers are bigger than your scale. Raise “End at”.' : ''),
+      picOpts: [1,2,5,10].map(v => ({label:String(v), on:ps===v, pick:()=>this.setState({picScale:v, fill:{...s.fill, pic:[]}, check:null})})),
+      keyIconSm: ic(s.icon,22), keyIcon: picIcon, trayIcon: picIcon, keyText, halfText, allowHalf, halfW: psz/2,
+      picTip: picFit ? '' : `Some numbers don't fit this key exactly. Try each picture = ${[1,2,5,10].filter(k=>vals.every(v=>this.rep(v,k)===v)).pop() || 1}.`,
+      circleOpts: opt([['number','Numbers'],['fraction','Fractions'],['percent','Percents']], s.circleLabel, id=>this.setState({circleLabel:id})),
+      circleNote: total>30 ? `Total is ${total}, so the fill-in circle uses 20 parts of 5% each.` : `Total is ${total}, so the fill-in circle has ${total} equal parts.`,
+      iconOpts: ICONS.map(name => { const on = s.icon===name; return {name:humanName(name), el:ic(name,22), bg:on?'var(--color-accent)':'transparent', fg:on?'var(--color-bg)':'var(--color-text)', border:on?'var(--color-accent)':'transparent', pick:()=>this.setState({icon:name})}; }),
+
+      modeOpts: opt([['auto','Draw it for me'],['fill','I’ll fill it in']], s.mode, id=>this.setState({mode:id, check:null})),
+      fillMode, fillHint: fillHints[type],
+      doCheck: () => this.doCheck(), resetFill: () => this.setState({fill:{...s.fill, [type==='picture'?'pic':type]:[]}, check:null}),
+      showTray: fillMode && isPic,
+      dragFull: e => this.picDown(false,e), dragHalf: e => this.picDown(true,e),
+
+      showNameLine: !!s.printing && s.printName,
+      titleShow: s.title || 'Untitled graph', titleColor: s.title ? 'var(--color-text)' : 'var(--color-neutral-500)',
+      svgRef: this.svgRef, touch: fillMode ? 'none' : 'auto',
+      grid, cols, linePts, axisTexts, sliceTexts, picRows, slices, wedges, legend, legendHead: s.xTitle || 'Key',
+      printData: s.printing==='blankdata', printRows: rows.map(r=>({label:r.label, value:r.value})),
+      checkMsg, checkBg: checkOk ? 'var(--color-text)' : 'var(--color-accent-100)', checkFg: checkOk ? 'var(--color-bg)' : 'var(--color-accent-800)', checkIcon: ic(checkOk?'PartyPopper':'Search',20),
+
+      ghost: s.drag ? {x:s.drag.x-psz/2, y:s.drag.y-psz/2, w: s.drag.half ? psz/2 : psz} : null,
+      toast: s.toast,
+
+      closeDlg: () => this.setState({dialog:null}), stop: e => e.stopPropagation(),
+      dlgShare: s.dialog==='share', dlgJoin: s.dialog==='join', dlgPrint: s.dialog==='print',
+      shareTabs: opt([['view', isTeacher?'Send to students':'Send my graph'],['collect','Collect data']], s.shareTab, id=>this.setState({shareTab:id}, ()=>this.makeShare())),
+      showShareFill: isTeacher && s.shareTab==='view',
+      shareFillOpts: [[true,'A graph to fill in'],[false,'The finished graph']].map(([v,label]) => ({label, on:s.shareFill===v, pick:()=>this.setState({shareFill:v}, ()=>this.makeShare())})),
+      shareNote, shareCode: s.share ? s.share.code : '…', shareLink: s.share ? s.share.link : '',
+      copyLabel: s.copied ? 'Copied' : 'Copy',
+      copyLink: () => { const l = s.share && s.share.link; if (!l) return; (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(()=>this.setState({copied:true})).catch(()=>{}); },
+      joinText: s.joinText, joinErr: s.joinErr, setJoin: e => this.setState({joinText:e.target.value, joinErr:''}),
+      joinKey: e => { if (e.key==='Enter') this.doJoin(); }, doJoin: () => this.doJoin(),
+      printOpts: [['key','Answer key','The finished graph with all the data drawn in'],['blank','Blank graph','Title, labels and scale only — students draw the data'],['blankdata','Blank graph + data table','A worksheet: the data table prints under an empty graph']].map(([id,label,sub]) => ({label, sub, on:s.printOpt===id, pick:()=>this.setState({printOpt:id})})),
+      nameOpts: [[true,'Include'],[false,'Leave off']].map(([v,label]) => ({label, on:s.printName===v, pick:()=>this.setState({printName:v})})),
+      doPrint: () => this.doPrint()
+    };
+  }
+}
+</script>
+</body>
+</html>
