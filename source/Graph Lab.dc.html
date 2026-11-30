@@ -137,7 +137,7 @@ a{color:var(--color-accent-700)} a:hover{color:var(--color-accent-600)}
         <sc-if value="{{ secTheme.open }}" hint-placeholder-val="{{ true }}">
           <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2)">
             <sc-for list="{{ themes }}" as="t" hint-placeholder-count="13">
-              <button onClick="{{ t.pick }}" style="display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-3);min-height:44px;font:inherit;font-size:13px;text-align:left;cursor:pointer;color:var(--color-text);background:{{ t.bg }};border:2px solid {{ t.border }}" style-hover="border-color:var(--color-text)">
+              <button onClick="{{ t.pick }}" disabled="{{ t.off }}" style="display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-3);min-height:44px;font:inherit;font-size:13px;text-align:left;opacity:{{ t.op }};cursor:{{ t.cur }};color:var(--color-text);background:{{ t.bg }};border:2px solid {{ t.border }}" style-hover="border-color:var(--color-text)">
                 {{ t.iconEl }}<span style="flex:1;line-height:1.2">{{ t.name }}</span>
               </button>
             </sc-for>
@@ -237,6 +237,16 @@ a{color:var(--color-accent-700)} a:hover{color:var(--color-accent-600)}
         <sc-if value="{{ picTip }}"><p data-noprint style="margin:0;font-size:13px;color:var(--color-accent-700)">{{ picTip }}</p></sc-if>
       </sc-if>
 
+      <sc-if value="{{ showSolveBanner }}" hint-placeholder-val="{{ false }}">
+        <div data-noprint style="display:flex;align-items:center;gap:var(--space-4);padding:var(--space-4) var(--space-5, 20px);background:var(--color-accent-100);border-top:2px solid var(--color-accent)">
+          <span style="color:var(--color-accent-700)">{{ iconTarget }}</span>
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <strong style="font-size:18px;color:var(--color-accent-800)">Your turn to make the graph</strong>
+            <span style="font-size:15px;color:var(--color-accent-800)">{{ solveBannerText }}</span>
+          </div>
+        </div>
+      </sc-if>
+
       <div data-sheet style="background:var(--color-neutral-100);border:2px solid var(--color-divider);padding:var(--space-6);display:flex;flex-direction:column;gap:var(--space-4)">
         <sc-if value="{{ showNameLine }}" hint-placeholder-val="{{ false }}">
           <div style="display:grid;grid-template-columns:2fr 1fr;gap:var(--space-6);font-size:14px;padding-bottom:var(--space-2)">
@@ -258,6 +268,13 @@ a{color:var(--color-accent-700)} a:hover{color:var(--color-accent-600)}
               <sc-for list="{{ cols }}" as="c">
                 <rect x="{{ c.hx }}" y="16" width="{{ c.hw }}" height="322" onPointerDown="{{ c.down }}" onPointerEnter="{{ c.enter }}" onPointerLeave="{{ c.leave }}" style="fill:{{ c.hitFill }};cursor:{{ c.cursor }}"></rect>
               </sc-for>
+              <sc-for list="{{ cols }}" as="c">
+                <sc-if value="{{ c.ghost }}">
+                  <sc-if value="{{ c.ghostBar }}"><rect x="{{ c.bx }}" y="{{ c.gy }}" width="{{ c.bw }}" height="{{ c.gh }}" style="fill:none;stroke:var(--color-neutral-400);stroke-width:2;stroke-dasharray:6 5;pointer-events:none"></rect></sc-if>
+                  <sc-if value="{{ c.ghostDot }}"><circle cx="{{ c.cx }}" cy="{{ c.gdy }}" r="8" style="fill:none;stroke:var(--color-neutral-400);stroke-width:2;stroke-dasharray:4 3;pointer-events:none"></circle></sc-if>
+                </sc-if>
+              </sc-for>
+              {{ ghostTexts }}
               <sc-if value="{{ isBar }}">
                 <sc-for list="{{ cols }}" as="c">
                   <rect x="{{ c.bx }}" y="{{ c.by }}" width="{{ c.bw }}" height="{{ c.bh }}" style="fill:{{ c.barFill }};pointer-events:none"></rect>
@@ -800,7 +817,8 @@ class Component extends DCLogic {
       const cx = X0+colW*(i+0.5), v = disp[i], has = v!=null, y = has ? yOf(v) : Y1, wrong = chk && !chk[i];
       return {cx, hx:X0+colW*i, hw:colW, label:trunc(r.label||'—', n>6?10:14),
         bx:cx-bw/2, bw, by:y, bh:Math.max(0,Y1-y), barFill: wrong?'var(--color-accent)':'var(--color-text)',
-        showHandle: editable && type==='bar', hy:y-3,
+        showHandle: editable && type==='bar' && (!fillMode || (has && v>0)), hy:y-3,
+        ghost: fillMode && !(has && v>0), ghostBar: type==='bar', ghostDot: type==='line', gy: Y1-120, gh: 120, gdy: Y1-60,
         hasPt:has, py:y, ptFill: wrong?'var(--color-accent)':'var(--color-text)',
         num: has?String(v):'', showNum: !!(has && v>0 && (P.showNumbers || wrong)), ny: type==='line'? y-14 : y-10,
         hitFill: editable && s.hoverCol===i ? 'var(--color-neutral-200)' : 'transparent',
@@ -815,6 +833,8 @@ class Component extends DCLogic {
       ...cols.map((c,k) => T('c'+k, {x:c.cx, y:362, style:{textAnchor:'middle'}}, c.label)),
       ...cols.filter(c=>c.showNum).map((c,k) => T('n'+k, {x:c.cx, y:c.ny, style:{textAnchor:'middle', fontWeight:800}}, c.num))
     ]) : null;
+    const ghostTexts = isAxis && fillMode ? React.createElement('g', null, cols.filter(c=>c.ghost).map((c,k) =>
+      React.createElement('text', {key:k, x:c.cx, y: type==='bar' ? Y1-130 : Y1-80, style:{textAnchor:'middle', fontSize:13, fontWeight:700, fill:'var(--color-neutral-600)', pointerEvents:'none'}}, type==='bar' ? 'Drag up ↑' : 'Drag me ↑'))) : null;
     const linePts = cols.filter(c=>c.hasPt).map(c=>`${c.cx},${c.py}`).join(' ');
 
     const picUnits = blank ? rows.map(()=>0) : keyMode ? vals.map(v=>this.rep(v,ps)) : rows.map((_,i)=> s.fill.pic[i]||0);
@@ -890,14 +910,19 @@ class Component extends DCLogic {
 
     const kStep = s.kStep || 1, minStep = s.lockMode ? 3 : 1;
     const kidPrompts = {
-      1: 'Pick a topic you like. Or tap Blank table to use your own.',
-      2: collect ? voteHint : s.lockMode ? 'Look at the numbers in the table.' : 'Type a name and a number in each row. Want to ask the class? Tap Count votes.',
+      1: fillMode ? 'Pick a topic you like.' : 'Pick a topic you like. Or tap Blank table to use your own.',
+      2: collect ? voteHint : s.lockMode ? 'Look at the numbers in the table.' : 'Type a name and a number in each row.',
       3: hints[s.mode] ? hints[s.mode][type] : '',
       4: fillMode ? 'All done? Tap Check my graph.' : 'Looks good? Send it to your teacher.'
     };
     const dashed = v => (!v && !s.embed) ? 'var(--color-neutral-400)' : 'transparent';
     return {
-      isKid: kid, notKid: !kid, viewSwitchLabel: kid ? 'Grown-up view' : 'Student view',
+      isKid: kid, notKid: !kid, ghostTexts,
+      showSolveBanner: fillMode && !s.embed, iconTarget: ic('Target',28),
+      solveBannerText: {bar:'Look at the numbers in the table. Drag each bar up to match. Then tap Check my graph.',
+        line:'Look at the numbers in the table. Drag each dot up to match. Then tap Check my graph.',
+        picture:`Look at the numbers in the table. Drag pictures into each row — each picture means ${keyText}. Then tap Check my graph.`,
+        circle:'Look at the numbers in the table. Pick a color in the key and tap parts of the circle. Then tap Check my graph.'}[type], viewSwitchLabel: kid ? 'Grown-up view' : 'Student view',
       toggleKid: () => this.setState({kid:!s.kid, kStep: s.lockMode ? 3 : 1}),
       goKid: () => this.go('builder', {kid:true, kStep:1, mode:'auto', lockMode:false}),
       kidSend: () => this.setState({dialog:'send', shareTab:'view'}, () => this.makeShare()),
@@ -940,8 +965,8 @@ class Component extends DCLogic {
       secTheme: sec('theme', themeObj ? themeObj.name : 'Blank table'),
       secData: sec('data', collect ? `Collecting votes · ${total} so far` : `${filled} of ${rows.length} rows named · total ${total}`),
       dataHead: collect ? 'Collect votes' : 'Data',
-      themes: [...THEMES.map(t => { const on = s.themeId===t.id; return {name:t.name, iconEl:ic(t.icon,18), bg:on?'var(--color-accent-100)':'transparent', border:on?'var(--color-accent)':'var(--color-neutral-300)', pick:()=>this.pickTheme(t)}; }),
-        {name:'Blank table', iconEl:ic(['Table2','Table'],18), bg: s.themeId==null?'var(--color-accent-100)':'transparent', border: s.themeId==null?'var(--color-accent)':'var(--color-neutral-300)', pick:()=>this.useBlank()}],
+      themes: [...THEMES.map(t => { const on = s.themeId===t.id; return {name:t.name, off:false, op:1, cur:'pointer', iconEl:ic(t.icon,18), bg:on?'var(--color-accent-100)':'transparent', border:on?'var(--color-accent)':'var(--color-neutral-300)', pick:()=>this.pickTheme(t)}; }),
+        {name: fillMode ? 'Blank table (not for solving)' : 'Blank table', off: fillMode, op: fillMode ? 0.45 : 1, cur: fillMode ? 'not-allowed' : 'pointer', iconEl:ic(['Table2','Table'],18), bg: s.themeId==null && !fillMode?'var(--color-accent-100)':'transparent', border: s.themeId==null && !fillMode?'var(--color-accent)':'var(--color-neutral-300)', pick: fillMode ? null : ()=>this.useBlank()}],
 
       isCollect: collect, notCollect: !collect,
       colLabelHead: s.xTitle || 'Category', colValHead: isPic ? 'Number' : (s.yTitle && s.yTitle.length<12 ? s.yTitle : 'Number'),
@@ -978,7 +1003,7 @@ class Component extends DCLogic {
 
       showPct: s.showPct, togglePct: () => this.setState({showPct: !s.showPct}),
 
-      modeOpts: opt([['auto','Make my own'],['fill','Solve a graph'],['collect','Count votes']], s.mode, id=>this.setState({mode:id, check:null, ...(id==='collect' ? {openSec:'data'} : {})})),
+      modeOpts: opt([['fill','Solve a graph'],['auto','Make my own']], s.mode, id=>this.setState({mode:id, check:null, ...(id==='collect' ? {openSec:'data'} : {})})),
       fillMode, hint: hints[s.mode] ? hints[s.mode][type] : '',
       doCheck: () => this.doCheck(), resetFill: () => { this.snap(); this.setState({fill:{...s.fill, [type==='picture'?'pic':type]:[]}, check:null}); },
 
