@@ -39,7 +39,7 @@ a{color:var(--color-accent-700)} a:hover{color:var(--color-accent-600)}
 
   <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));border-bottom:2px solid var(--color-divider)">
     <div style="padding:64px var(--space-6);display:flex;flex-direction:column;gap:var(--space-6);border-right:2px solid var(--color-divider)">
-      <span style="font-size:12px;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;color:var(--color-accent-700)">For K–5 classrooms</span>
+      <span style="font-size:12px;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;color:var(--color-accent-700)">For Elementary Classrooms</span>
       <h1 style="margin:0;font-size:clamp(44px,6vw,80px);line-height:0.98;letter-spacing:-0.03em;text-wrap:balance">Build a graph. Fill it in. Share it with the class.</h1>
       <p style="margin:0;max-width:540px;font-size:18px;color:var(--color-neutral-800);text-wrap:pretty">Make picture, bar, line and circle graphs. Pick a fun topic or use your own numbers. Check your work, then share it or print it.</p>
       <div style="display:flex;flex-wrap:wrap;gap:var(--space-3)">
@@ -94,7 +94,7 @@ a{color:var(--color-accent-700)} a:hover{color:var(--color-accent-600)}
     <div class="nav-brand" style="display:flex;align-items:baseline;flex-wrap:wrap;gap:var(--space-3);font-size:22px"><a href="#" onClick="{{ goHome }}" style="color:inherit;font-size:inherit;text-decoration:none">Graph Lab</a><span style="font-family:var(--font-body);font-weight:400;font-size:13px;color:var(--color-neutral-700)">Picture, bar, line and circle graphs for the classroom</span></div>
     <div style="display:flex;flex-wrap:wrap;gap:var(--space-2)">
       <button class="btn btn-ghost" onClick="{{ toggleKid }}">{{ viewSwitchLabel }}</button>
-      <sc-if value="{{ isKid }}" hint-placeholder-val="{{ false }}"><button class="btn btn-primary" onClick="{{ kidSend }}" style="min-height:48px">Send to my teacher{{ iconSend }}</button></sc-if>
+      <sc-if value="{{ showKidSend }}" hint-placeholder-val="{{ false }}"><button class="btn btn-primary" onClick="{{ kidSend }}" style="min-height:48px">Send to my teacher{{ iconSend }}</button></sc-if>
       <sc-if value="{{ notKid }}" hint-placeholder-val="{{ true }}"><button class="btn btn-primary" onClick="{{ openShare }}">Share &amp; print{{ iconShare }}</button></sc-if>
     </div>
   </header>
@@ -109,7 +109,7 @@ a{color:var(--color-accent-700)} a:hover{color:var(--color-accent-600)}
     </sc-for>
   </nav>
 
-  <sc-if value="{{ isKid }}" hint-placeholder-val="{{ false }}">
+  <sc-if value="{{ showKidBar }}" hint-placeholder-val="{{ false }}">
     <div data-noprint style="display:flex;flex-wrap:wrap;align-items:stretch;border-bottom:2px solid var(--color-divider);background:var(--color-surface)">
       <sc-for list="{{ kidSteps }}" as="k" hint-placeholder-count="4">
         <button onClick="{{ k.go }}" disabled="{{ k.off }}" aria-current="{{ k.cur }}" style="flex:1 1 160px;display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);min-height:60px;border:0;border-right:2px solid var(--color-divider);background:{{ k.bg }};color:{{ k.fg }};font:inherit;text-align:left;cursor:pointer">
@@ -129,6 +129,21 @@ a{color:var(--color-accent-700)} a:hover{color:var(--color-accent-600)}
   <main style="flex:1;display:flex;flex-wrap:wrap;align-items:stretch">
 
     <aside data-noprint style="flex:1 1 340px;border-right:2px solid var(--color-divider);display:flex;flex-direction:column">
+
+      <sc-if value="{{ isVoting }}" hint-placeholder-val="{{ false }}">
+      <section style="padding:var(--space-6);display:flex;flex-direction:column;gap:var(--space-4)">
+        <h4 style="margin:0">{{ voteTitle }}</h4>
+        <p role="status" style="margin:0;font-size:21px;font-weight:800;line-height:1.3">{{ voteMsg }}</p>
+        <div style="display:flex;flex-direction:column;gap:var(--space-2)">
+          <sc-for list="{{ voteOpts }}" as="o">
+            <button onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" disabled="{{ o.busy }}" style="display:flex;align-items:center;gap:var(--space-3);min-height:64px;padding:var(--space-3) var(--space-4);font:inherit;font-size:20px;font-weight:800;text-align:left;cursor:pointer;color:{{ o.fg }};background:{{ o.bg }};border:2px solid var(--color-text)">
+              <span style="flex:1">{{ o.label }}</span>{{ o.mark }}
+            </button>
+          </sc-for>
+        </div>
+        <p style="margin:0;font-size:14px;color:var(--color-neutral-700)">The graph shows the whole class. It updates every few seconds.</p>
+      </section>
+      </sc-if>
 
       <sc-if value="{{ showThemeSec }}" hint-placeholder-val="{{ true }}">
       <section style="padding:var(--space-6);border-bottom:2px solid var(--color-divider);display:flex;flex-direction:column;gap:var(--space-4)">
@@ -154,6 +169,11 @@ a{color:var(--color-accent-700)} a:hover{color:var(--color-accent-600)}
 
           <sc-if value="{{ notCollect }}" hint-placeholder-val="{{ true }}">
             <sc-if value="{{ lockData }}"><p style="margin:0;font-size:13px;color:var(--color-neutral-700)">Locked while you solve. Tap Make my own to change it.</p></sc-if>
+            <sc-if value="{{ showTempToggle }}" hint-placeholder-val="{{ false }}">
+              <div role="radiogroup" aria-label="Temperature unit" style="display:flex;align-items:center;gap:var(--space-3);font-size:14px"><span>Temperature in</span>
+                <div class="seg"><sc-for list="{{ tempOpts }}" as="o"><label class="seg-opt" style="min-width:56px;min-height:44px"><input type="radio" name="tempUnit" checked="{{ o.on }}" onChange="{{ o.pick }}">{{ o.label }}</label></sc-for></div>
+              </div>
+            </sc-if>
             <table class="table">
               <thead><tr><th>{{ colLabelHead }}</th><th style="width:{{ valColW }}">{{ colValHead }}</th><sc-if value="{{ showYours }}"><th style="width:76px">Your graph</th></sc-if><th style="width:40px"></th></tr></thead>
               <tbody>
@@ -171,7 +191,8 @@ a{color:var(--color-accent-700)} a:hover{color:var(--color-accent-600)}
           </sc-if>
 
           <sc-if value="{{ isCollect }}" hint-placeholder-val="{{ false }}">
-            <p style="margin:0;font-size:13px;color:var(--color-neutral-700)">Tap a choice for each vote. Use −1 to fix a mistake.</p>
+            <sc-if value="{{ liveCode }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:15px">Survey code <strong style="font-size:20px;letter-spacing:0.04em">{{ liveCode }}</strong>. Students’ votes show up here every few seconds.</p></sc-if>
+            <p style="margin:0;font-size:13px;color:var(--color-neutral-700)">Tap a choice to add a vote yourself. Use −1 to fix a mistake.</p>
             <div style="display:flex;flex-direction:column;border-top:2px solid var(--color-text)">
               <sc-for list="{{ surveyRows }}" as="r">
                 <div style="display:flex;align-items:stretch;border-bottom:1px solid var(--color-divider)">
@@ -426,7 +447,8 @@ a{color:var(--color-accent-700)} a:hover{color:var(--color-accent-600)}
         <div class="field"><label>Or send this link</label>
           <div style="display:flex;gap:var(--space-2)"><input class="input" value="{{ shareLink }}" readOnly="{{ true }}"><button class="btn btn-secondary" onClick="{{ copyLink }}">{{ copyLabel }}{{ iconCopy }}</button></div>
         </div>
-        <div class="dialog-actions"><button class="btn btn-primary" onClick="{{ closeDlg }}">Done</button></div>
+        <sc-if value="{{ isCollectDlg }}" hint-placeholder-val="{{ false }}"><div class="dialog-actions"><button class="btn btn-secondary" onClick="{{ closeDlg }}">Close</button><button class="btn btn-primary" onClick="{{ startCount }}" disabled="{{ shareWait }}">{{ startCountLabel }}</button></div></sc-if>
+        <sc-if value="{{ notCollectDlg }}" hint-placeholder-val="{{ true }}"><div class="dialog-actions"><button class="btn btn-primary" onClick="{{ closeDlg }}">Done</button></div></sc-if>
       </div>
     </div>
   </sc-if>
@@ -436,7 +458,7 @@ a{color:var(--color-accent-700)} a:hover{color:var(--color-accent-600)}
       <div class="dialog" onClick="{{ stop }}">
         <div class="dialog-title">Open a shared graph</div>
         <div class="dialog-body">Type the code you were given, or paste the link.</div>
-        <div class="field"><label>Code or link</label><input class="input" value="{{ joinText }}" onChange="{{ setJoin }}" onKeyDown="{{ joinKey }}" placeholder="e.g. KTM-482" style="font-size:20px;min-height:48px;text-transform:uppercase"></div>
+        <div class="field"><label>Code or link</label><input class="input" aria-label="Code or link" value="{{ joinText }}" onChange="{{ setJoin }}" onKeyDown="{{ joinKey }}" placeholder="e.g. KTM-482" style="font-size:20px;min-height:48px;text-transform:uppercase"></div>
         <sc-if value="{{ joinErr }}"><p style="margin:0;font-size:13px;color:var(--color-accent-700)">{{ joinErr }}</p></sc-if>
         <div class="dialog-actions"><button class="btn btn-secondary" onClick="{{ closeDlg }}">Cancel</button><button class="btn btn-primary" onClick="{{ doJoin }}">Open graph</button></div>
       </div>
@@ -495,8 +517,8 @@ const THEMES = [
   {id:'lunch', name:'Lunch Choices', icon:'Pizza', title:'What We Picked for Lunch', x:'Lunch', y:'Number of Students', unit:'students', rows:[['Pizza',10],['Tacos',6],['Pasta',4],['Salad',2]]},
   {id:'seasons', name:'Favorite Season', icon:'Leaf', title:'Our Favorite Season', x:'Season', y:'Number of Students', unit:'students', rows:[['Spring',5],['Summer',11],['Fall',6],['Winter',4]]},
   {id:'books', name:'Books We Read', icon:'Book', title:'Books Our Class Read', x:'Month', y:'Number of Books', unit:'books', rows:[['Sep',10],['Oct',14],['Nov',18],['Dec',12],['Jan',20]]},
-  {id:'plant', name:'Bean Plant Growth', icon:'Sprout', title:'How Tall Our Bean Plant Grew', x:'Week', y:'Height (cm)', unit:'cm', rows:[['Week 1',2],['Week 2',5],['Week 3',9],['Week 4',14],['Week 5',18]]},
-  {id:'temp', name:'Temperature', icon:'Thermometer', title:'Afternoon Temperature This Week', x:'Day', y:'Temperature (°F)', unit:'degrees', rows:[['Mon',52],['Tue',58],['Wed',61],['Thu',55],['Fri',64]]},
+  {id:'plant', noCircle:true, name:'Bean Plant Growth', icon:'Sprout', title:'How Tall Our Bean Plant Grew', x:'Week', y:'Height (cm)', unit:'cm', rows:[['Week 1',2],['Week 2',5],['Week 3',9],['Week 4',14],['Week 5',18]]},
+  {id:'temp', noCircle:true, name:'Temperature', icon:'Thermometer', title:'Afternoon Temperature This Week', x:'Day', y:'Temperature (°C)', unit:'degrees', rows:[['Mon',10],['Tue',13],['Wed',16],['Thu',13],['Fri',18]], rowsF:[['Mon',50],['Tue',55],['Wed',60],['Thu',55],['Fri',65]]},
   {id:'lost', name:'Lost Teeth', icon:'Smile', title:'Teeth Lost This School Year', x:'Month', y:'Number of Teeth', unit:'teeth', rows:[['Sep',3],['Oct',5],['Nov',4],['Dec',6],['Jan',8]]}
 ];
 const ICONS = ['Apple','Banana','Cherry','Grape','Carrot','Pizza','IceCreamCone','Sandwich','Cookie','Dog','Cat','Fish','Bird','Rabbit','Turtle','Bug','Sun','Cloud','CloudRain','Snowflake','Umbrella','Leaf','Flower','Sprout','TreePine','Book','Pencil','Bus','Car','Bike','Footprints','Trophy','Star','Heart','Smile','User','Music','Gift'];
@@ -509,19 +531,21 @@ const TYPES = [
 const COLORS = ['var(--color-accent)','var(--color-neutral-900)','var(--color-accent-300)','var(--color-neutral-500)','var(--color-accent-800)','var(--color-neutral-300)','var(--color-neutral-700)','var(--color-accent-100)'];
 const LABEL_INK = ['var(--color-bg)','var(--color-bg)','var(--color-text)','var(--color-text)','var(--color-bg)','var(--color-text)','var(--color-bg)','var(--color-text)'];
 const KEY = 'graphlab.v1', CODES = 'graphlab.codes';
-const PERSIST = ['kid','openSec','type','themeId','title','xTitle','yTitle','unit','icon','rows','step','max','picScale','mode','fill','showPct','pick'];
+const PERSIST = ['kid','openSec','type','themeId','title','xTitle','yTitle','unit','icon','rows','step','max','picScale','mode','fill','showPct','pick','survey'];
+const VOTED = 'graphlab.voted';
 const X0=84, X1=704, Y0=16, Y1=338;
 const sugStep = m => m<=10?1:m<=20?2:m<=50?5:10;
 const sugPic = m => m<=8?1:m<=20?2:m<=50?5:10;
 const emptyFill = () => ({bar:[], line:[], pic:[], circle:[]});
 const trunc = (t,n) => t.length>n ? t.slice(0,n-1)+'…' : t;
 const humanName = n => n.replace(/([a-z])([A-Z])/g,'$1 $2');
+const fitsKey = (v,s) => { const f = Math.floor(v/s+1e-9), r = v-f*s; return r < 1e-9 || (s>1 && s%2===0 && Math.abs(r-s/2) < 1e-9); };
 
 function fromTheme(t){
   const m = Math.max(...t.rows.map(r=>r[1]));
   return {themeId:t.id, title:t.title, xTitle:t.x, yTitle:t.y, unit:t.unit, icon:t.icon,
     rows:t.rows.map(([label,value])=>({label, value:String(value)})),
-    step:sugStep(m), max:'', picScale:sugPic(m), fill:emptyFill(), check:null};
+    step:sugStep(m), max:'', picScale:[10,5,2,1].find(k => k<=sugPic(m) && t.rows.every(r=>fitsKey(r[1],k))) || 1, fill:emptyFill(), check:null, pick:0};
 }
 function arc(cx,cy,r,a0,a1){
   if (a1-a0 >= Math.PI*2-1e-6) return `M ${cx-r} ${cy} A ${r} ${r} 0 1 1 ${cx+r} ${cy} A ${r} ${r} 0 1 1 ${cx-r} ${cy} Z`;
@@ -535,7 +559,7 @@ class Component extends DCLogic {
   state = {type:'bar', mode:'auto', ...fromTheme(THEMES[0]), pick:0, showPct:false,
     dialog:null, shareTab:'view', shareFill:true, share:null, copied:false, joinText:'', joinErr:'',
     printOpt:'key', printing:null, drag:null, screen:'landing', embed:false, openSec:'theme', scaleOpen:false, pickerOpen:false,
-    embedCopied:false, hoverRow:-1, hoverCol:-1, toast:'', kid:false, kStep:1, lockMode:false, histN:0};
+    embedCopied:false, hoverRow:-1, hoverCol:-1, toast:'', kid:false, kStep:1, lockMode:false, histN:0, survey:null, vote:null};
   hist = [];
   snap(tag){
     const now = Date.now();
@@ -555,7 +579,7 @@ class Component extends DCLogic {
   circleInfo(vals){
     const total = vals.reduce((a,b)=>a+b,0);
     if (total<=0) return {N:0, g:1, pct:false, total};
-    for (const g of [1,2,5,10]) if (total/g<=12 && vals.every(v=>v%g===0)) return {N:total/g, g, pct:false, total};
+    for (const g of [1,2,5,10]) if (total/g<=40 && vals.every(v=>v%g===0)) return {N:total/g, g, pct:false, total};
     const N = total<=40 ? 10 : 20;
     return {N, g:total/N, pct:true, total, exp:this.alloc(vals, N)};
   }
@@ -570,16 +594,22 @@ class Component extends DCLogic {
   componentDidMount(){
     const wait = () => { if (window.lucide) this.forceUpdate(); else this._t = setTimeout(wait, 120); };
     wait();
-    const m = (location.hash||'').match(/g=([^&]+)/);
+    const m = (location.hash||'').match(/g=([^&]+)/), mc = (location.hash||'').match(/[#&]c=([^&]+)/);
     let loaded = false;
     const emb = /embed=1/.test(location.hash||'');
     if (m){ const p = this.decode(m[1]); if (p){ this.applyShared(p, emb); loaded = true; } }
-    if (!loaded){ try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.rows){ const o = {}; PERSIST.forEach(k => { if (s[k] !== undefined) o[k] = s[k]; }); if (o.mode==='collect') o.mode='auto'; o.kid = false; this.setState(o); } } catch(e){} }
+    if (!loaded && mc){ loaded = true; this.openCode(decodeURIComponent(mc[1]), emb); }
+    if (!loaded){ try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.rows){ const o = {}; PERSIST.forEach(k => { if (s[k] !== undefined) o[k] = s[k]; }); if ((o.mode==='collect' && !o.survey) || o.mode==='vote') o.mode='auto'; if (o.mode!=='collect') o.survey = null; o.kid = false; this.setState(o); } } catch(e){} }
     this._ap = () => this.setState({printing:null});
     window.addEventListener('afterprint', this._ap);
   }
-  componentWillUnmount(){ clearTimeout(this._t); clearTimeout(this._tt); window.removeEventListener('afterprint', this._ap); }
+  componentWillUnmount(){ clearTimeout(this._t); clearTimeout(this._tt); clearInterval(this._poll); window.removeEventListener('afterprint', this._ap); }
   componentDidUpdate(){
+    const live = this.liveCode();
+    if (live !== this._pollCode){
+      clearInterval(this._poll); this._pollCode = live;
+      if (live){ this.pullVotes(); this._poll = setInterval(() => this.pullVotes(), 3000); }
+    }
     if (this.state.embed) return;
     const o = {}; PERSIST.forEach(k => o[k] = this.state[k]);
     try { localStorage.setItem(KEY, JSON.stringify(o)); } catch(e){}
@@ -595,6 +625,56 @@ class Component extends DCLogic {
     const kids = node[0] === 'svg' ? node[2] : node;
     return React.createElement('svg', {width:size, height:size, viewBox:'0 0 24 24', fill:'none', stroke:'currentColor', strokeWidth:2, strokeLinecap:'round', strokeLinejoin:'round', style:{display:'block', flex:'none'}},
       kids.map(([t,a],k) => React.createElement(t, {...a, key:k})));
+  }
+
+  async api(path, post){
+    let r, j = null;
+    try {
+      r = await fetch('/api/' + path, post ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(post)} : {cache:'no-store'});
+      j = await r.json();
+    } catch(e){ j = null; }
+    if (r && r.ok && j) return j;
+    const err = new Error((j && j.error) || 'No server');
+    err.noServer = !j || !j.error || (r && r.status===503); err.status = r ? r.status : 0;
+    throw err;
+  }
+  liveCode(){
+    const s = this.state;
+    return s.mode==='collect' && s.survey ? s.survey.code : s.mode==='vote' && s.vote ? s.vote.code : null;
+  }
+  setCounts(counts){
+    if (!Array.isArray(counts)) return;
+    this.setState(st => ({rows: st.rows.map((r,i) => ({...r, value:String(counts[i]||0)}))}));
+  }
+  async pullVotes(){
+    const code = this.liveCode(); if (!code) return;
+    try { const j = await this.api('votes?c=' + encodeURIComponent(code)); if (code === this.liveCode()) this.setCounts(j.counts); } catch(e){}
+  }
+  async sendVote(i, d){
+    const code = this.liveCode(); if (!code) return;
+    try { const j = await this.api('votes', {c:code, i, d}); if (code === this.liveCode()) this.setCounts(j.counts); }
+    catch(e){ this.toastMsg('That vote did not go through. Try again.'); this.pullVotes(); throw e; }
+  }
+  async castVote(i){
+    const v = this.state.vote; if (!v || v.busy || v.mine===i) return;
+    this.setState({vote:{...v, busy:true}});
+    try {
+      await this.sendVote(i, 1);
+      if (v.mine!=null) await this.sendVote(v.mine, -1).catch(()=>{});
+      try { const all = JSON.parse(localStorage.getItem(VOTED)||'{}'); all[v.code] = i; localStorage.setItem(VOTED, JSON.stringify(all)); } catch(e){}
+      this.setState(st => ({vote:{...st.vote, mine:i, busy:false}}));
+    } catch(e){ this.setState(st => ({vote:{...st.vote, busy:false}})); }
+  }
+  async openCode(code, embed){
+    try { const j = await this.api('codes?c=' + encodeURIComponent(code)); this.applyShared(j.payload, embed, j.code); return true; }
+    catch(e){ if (!embed) this.toastMsg(e.noServer ? 'Codes need the Graph Lab website to open.' : "We couldn't find that code."); return false; }
+  }
+  startCount(){
+    const sh = this.state.share, live = sh && !sh.local && sh.key;
+    this.snap();
+    this.setState(st => ({mode:'collect', survey: live ? {code:sh.code, key:sh.key} : null, vote:null, kid:false, check:null, dialog:null, openSec:'data',
+      rows: st.rows.map(r => ({...r, value:'0'})), max:''}));
+    this.toastMsg(live ? 'Votes from students will show up here.' : 'Tap a choice for each vote.');
   }
 
   toastMsg(t){ clearTimeout(this._tt); this.setState({toast:t}); this._tt = setTimeout(()=>this.setState({toast:''}), 2600); }
@@ -633,18 +713,27 @@ class Component extends DCLogic {
   useBlank(){
     this.snap();
     this.setState({themeId:null, title:'', xTitle:'', yTitle:'', unit:'', icon:'Star',
-      rows:[0,1,2,3].map(()=>({label:'', value:''})), step:1, max:'', picScale:1, fill:emptyFill(), check:null, openSec:'data'});
+      rows:[0,1,2,3].map(()=>({label:'', value:''})), step:1, max:'', picScale:1, fill:emptyFill(), check:null, pick:0, openSec:'data'});
   }
   pickTheme(t){ this.snap(); this.setState({...fromTheme(t), openSec:'data'}); }
-  bump(i,d){ this.snap(); this.setState(s => ({rows: s.rows.map((r,j)=> j===i ? {...r, value:String(Math.max(0,(Number(r.value)||0)+d))} : r), check:null})); }
+  bump(i,d){
+    const live = this.state.mode==='collect' && this.state.survey;
+    if (!live) this.snap();
+    this.setState(s => ({rows: s.rows.map((r,j)=> j===i ? {...r, value:String(Math.max(0,(Number(r.value)||0)+d))} : r), check:null}));
+    if (live) this.sendVote(i, d).catch(()=>{});
+  }
 
   valFromY(cy){
     const el = this.svgRef.current; if (!el) return 0;
     const r = el.getBoundingClientRect();
     const y = (cy - r.top) * (420 / r.height);
     const {max, step} = this.scale();
-    const snap = max>100 ? step/2 : 1;
-    const v = Math.round(((Y1 - y)/(Y1 - Y0)*max)/snap)*snap;
+    let snap = max>100 ? Math.max(1, step/2) : 1;
+    if (this.state.mode === 'fill'){
+      const vals = this.vals(), fits = sn => vals.every(v => Math.abs(v/sn - Math.round(v/sn)) < 1e-6);
+      if (!fits(snap)) snap = [1, 0.5, 0.1].find(fits) || 0.1;
+    }
+    const v = +(Math.round(((Y1 - y)/(Y1 - Y0)*max)/snap)*snap).toFixed(2);
     return Math.max(0, Math.min(max, v));
   }
   colDown(i, e){
@@ -695,12 +784,24 @@ class Component extends DCLogic {
     this.snap();
     this.setState(st => { const c = [...st.fill.circle]; c[k] = c[k]===st.pick ? null : st.pick; return {fill:{...st.fill, circle:c}, check:null}; });
   }
+  setTempUnit(u){
+    const s = this.state, cur = /°C/.test(s.yTitle||'') ? 'C' : 'F';
+    if (u === cur) return;
+    this.snap();
+    const th = THEMES.find(t => t.id===s.themeId && t.rowsF);
+    const conv = v => u==='C' ? Math.round((v-32)*5/9) : Math.round(v*9/5+32);
+    const rows = th ? (u==='F' ? th.rowsF : th.rows).map(([label,value]) => ({label, value:String(value)}))
+      : s.rows.map(r => ({...r, value: r.value==='' ? '' : String(Math.max(0, conv(Number(r.value)||0)))}));
+    const m = Math.max(0, ...rows.map(r => Number(r.value)||0));
+    this.setState({rows, yTitle:(s.yTitle||'').replace(/°[FC]/, '°'+u), step:sugStep(m), max:'',
+      picScale:[10,5,2,1].find(k => k<=sugPic(m) && rows.every(r => fitsKey(Number(r.value)||0, k))) || 1, fill:emptyFill(), check:null});
+  }
   circleParts(total){ return total<=30 ? total : 20; }
 
   doCheck(){
     const s = this.state, vals = this.vals(), t = s.type;
     let res;
-    if (t==='bar' || t==='line') res = vals.map((v,i) => s.fill[t][i] === v);
+    if (t==='bar' || t==='line') res = vals.map((v,i) => { const f = s.fill[t][i] ?? (t==='bar' ? 0 : null); return f!=null && Math.abs(f - v) < 1e-6; });
     else if (t==='picture') res = vals.map((v,i) => Math.abs((s.fill.pic[i]||0) - this.rep(v, Number(s.picScale))) < 1e-6);
     else {
       const ci = this.circleInfo(vals);
@@ -715,37 +816,53 @@ class Component extends DCLogic {
     const s = this.state;
     return {type:s.type, title:s.title, xTitle:s.xTitle, yTitle:s.yTitle, unit:s.unit, icon:s.icon, step:s.step, max:s.max, picScale:s.picScale, showPct:s.showPct, rows:s.rows};
   }
-  makeShare(){
+  async makeShare(){
     const s = this.state, kind = s.shareTab;
     const p = {k:kind, ...this.payload()};
     if (kind==='view') p.f = s.shareFill ? 1 : 0;
     if (s.kid && kind==='view'){ p.f = 0; p.from = 'student'; p.mode = s.mode; p.fill = s.fill; }
-    const L = 'ABCDEFGHJKMNPQRSTUVWXYZ';
-    const code = [0,1,2].map(()=>L[Math.floor(Math.random()*L.length)]).join('') + '-' + String(Math.floor(100+Math.random()*900));
-    try { const all = JSON.parse(localStorage.getItem(CODES)||'{}'); all[code] = p; localStorage.setItem(CODES, JSON.stringify(all)); } catch(e){}
-    const link = location.href.split('#')[0] + '#g=' + encodeURIComponent(this.encode(p));
-    this.setState({share:{code, link}, copied:false});
+    const base = location.href.split('#')[0], longLink = base + '#g=' + encodeURIComponent(this.encode(p));
+    const seq = this._shareSeq = (this._shareSeq||0) + 1;
+    this.setState({share:{code:'…', link:'', wait:true}, copied:false});
+    try {
+      const j = await this.api('codes', {payload:p});
+      if (seq === this._shareSeq) this.setState({share:{code:j.code, key:j.key||null, link: base + '#c=' + j.code, local:false}});
+    } catch(e){
+      if (seq !== this._shareSeq) return;
+      const L = 'ABCDEFGHJKMNPQRSTUVWXYZ';
+      const code = [0,1,2].map(()=>L[Math.floor(Math.random()*L.length)]).join('') + '-' + String(Math.floor(100+Math.random()*900));
+      try { const all = JSON.parse(localStorage.getItem(CODES)||'{}'); all[code] = p; localStorage.setItem(CODES, JSON.stringify(all)); } catch(e2){}
+      this.setState({share:{code, link:longLink, local:true}});
+    }
   }
-  applyShared(p, embed){
+  applyShared(p, embed, code){
     const base = {type:p.type||'bar', title:p.title||'', xTitle:p.xTitle||'', yTitle:p.yTitle||'', unit:p.unit||'', icon:p.icon||'Star',
       step:p.step||1, max:p.max||'', picScale:p.picScale||1, showPct: !!(p.showPct || p.circleLabel==='percent'), rows:p.rows||[], themeId:null,
-      check:null, fill:emptyFill(), dialog:null, joinText:'', joinErr:'', screen:'builder', embed:!!embed, mode:'auto',
-      kid: !embed && p.from!=='student', lockMode: !!p.f, kStep: p.f ? 3 : p.k==='collect' ? 2 : 1};
+      check:null, fill:emptyFill(), pick:0, dialog:null, joinText:'', joinErr:'', screen:'builder', embed:!!embed, mode:'auto',
+      kid: !embed && p.from!=='student', lockMode: !!p.f, kStep: p.f ? 3 : p.k==='collect' ? 2 : 1, survey:null, vote:null};
     this.hist = [];
     base.histN = 0;
-    if (p.k==='collect'){ base.rows = base.rows.map(r=>({...r, value:'0'})); base.mode = 'collect'; base.openSec = 'data'; }
+    if (p.k==='collect' && code && !embed){
+      let mine = null; try { const v = JSON.parse(localStorage.getItem(VOTED)||'{}')[code]; if (Number.isInteger(v)) mine = v; } catch(e){}
+      base.rows = base.rows.map(r=>({...r, value:'0'})); base.mode = 'vote'; base.vote = {code, mine, busy:false}; base.kid = true;
+    }
+    else if (p.k==='collect'){ base.rows = base.rows.map(r=>({...r, value:'0'})); base.mode = 'collect'; base.openSec = 'data'; }
     else if (p.f){ base.mode = 'fill'; }
     else if (p.from==='student' && p.fill){ base.mode = p.mode==='fill' ? 'fill' : 'auto'; base.fill = p.fill; }
     this.setState(base);
     if (embed) return;
-    this.toastMsg(p.from==='student' ? 'Student graph opened.' : p.k==='collect' ? 'Tap a choice for each vote.' : p.f ? 'Make the graph, then check it.' : 'Graph opened.');
+    this.toastMsg(p.from==='student' ? 'Student graph opened.' : base.mode==='vote' ? 'Tap your choice to vote.' : p.k==='collect' ? 'Tap a choice for each vote.' : p.f ? 'Make the graph, then check it.' : 'Graph opened.');
   }
-  doJoin(){
+  async doJoin(){
     const t = (this.state.joinText||'').trim();
     if (!t) return this.setState({joinErr:'Type a code first.'});
     const m = t.match(/g=([^&\s]+)/);
-    let p = m ? this.decode(m[1]) : null;
-    if (!p){ try { const all = JSON.parse(localStorage.getItem(CODES)||'{}'); const c = t.toUpperCase().replace(/\s/g,''); p = all[c] || all[c.replace(/^([A-Z]{3})(\d{3})$/,'$1-$2')]; } catch(e){} }
+    if (m){ const p = this.decode(m[1]); if (p) return this.applyShared(p); }
+    const mc = t.match(/[#&]c=([^&\s]+)/), c = (mc ? decodeURIComponent(mc[1]) : t).toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/^([A-Z]{3})(\d{3})$/,'$1-$2');
+    this.setState({joinErr:''});
+    try { const j = await this.api('codes?c=' + encodeURIComponent(c)); return this.applyShared(j.payload, false, j.code); } catch(e){}
+    let p = null;
+    try { p = JSON.parse(localStorage.getItem(CODES)||'{}')[c]; } catch(e){}
     if (!p) return this.setState({joinErr:"We couldn't find that code. Check it and try again."});
     this.applyShared(p);
   }
@@ -795,7 +912,7 @@ class Component extends DCLogic {
     const blank = s.printing==='sheet';
     const keyMode = s.printing==='key' || s.mode!=='fill';
     const fillMode = s.mode==='fill' && !s.printing;
-    const collect = s.mode==='collect';
+    const collect = s.mode==='collect', voting = s.mode==='vote' && !!s.vote;
     const editable = !s.printing && !s.embed && (fillMode || s.mode==='auto');
     const chk = s.check && s.check.type===type ? s.check.res : null;
     const isAxis = type==='bar' || type==='line', isPic = type==='picture', isCircle = type==='circle';
@@ -911,13 +1028,19 @@ class Component extends DCLogic {
     const kStep = s.kStep || 1, minStep = s.lockMode ? 3 : 1;
     const kidPrompts = {
       1: fillMode ? 'Pick a topic you like.' : 'Pick a topic you like. Or tap Blank table to use your own.',
-      2: collect ? voteHint : s.lockMode ? 'Look at the numbers in the table.' : 'Type a name and a number in each row.',
+      2: collect || voting ? voteHint : s.lockMode ? 'Look at the numbers in the table.' : 'Type a name and a number in each row.',
       3: hints[s.mode] ? hints[s.mode][type] : '',
       4: fillMode ? 'All done? Tap Check my graph.' : 'Looks good? Send it to your teacher.'
     };
     const dashed = v => (!v && !s.embed) ? 'var(--color-neutral-400)' : 'transparent';
     return {
       isKid: kid, notKid: !kid, ghostTexts,
+      showKidBar: kid && !voting, showKidSend: kid && !voting, isVoting: voting,
+      voteTitle: s.title || 'Class survey',
+      voteMsg: !voting ? '' : s.vote.mine==null ? 'Tap your choice to vote.' : `Your vote: ${(rows[s.vote.mine]||{}).label||'—'}. Tap another choice to change it.`,
+      voteOpts: voting ? rows.map((r,i) => { const on = s.vote.mine===i; return {label:r.label||`Choice ${i+1}`, on, busy: !!s.vote.busy,
+        bg: on ? 'var(--color-text)' : 'var(--color-bg)', fg: on ? 'var(--color-bg)' : 'var(--color-text)', mark: on ? ic('Check',24) : null, pick:()=>this.castVote(i)}; }) : [],
+      liveCode: collect && s.survey ? s.survey.code : '',
       showSolveBanner: fillMode && !s.embed, iconTarget: ic('Target',28),
       solveBannerText: {bar:'Look at the numbers in the table. Drag each bar up to match. Then tap Check my graph.',
         line:'Look at the numbers in the table. Drag each dot up to match. Then tap Check my graph.',
@@ -931,8 +1054,8 @@ class Component extends DCLogic {
       kidPrompt: kidPrompts[kStep],
       kidBack: () => this.setState({kStep: Math.max(minStep, kStep-1)}), kidNoBack: kStep<=minStep,
       kidNext: () => this.setState({kStep: Math.min(4, kStep+1)}), kidHasNext: kStep<4, kidShowSend: kStep===4 && !fillMode,
-      showThemeSec: !kid || kStep===1, showDataSec: !kid || kStep>=2,
-      showModes: !s.lockMode, undo: () => this.undo(), noUndo: !s.histN,
+      showThemeSec: (!kid || kStep===1) && !voting, showDataSec: (!kid || kStep>=2) && !voting,
+      showModes: !s.lockMode && !voting, undo: () => this.undo(), noUndo: !s.histN,
       iconUndo: ic('Undo2',18), iconSend: ic('Send',18), iconPencil: ic('Pencil',20), iconWand: ic('WandSparkles',16),
       titleBorder: dashed(s.title), xBorder: dashed(s.xTitle), yBorder: dashed(s.yTitle), showPencils: !s.embed && !s.title,
       sendChoice: s.dialog==='send' && !kid,
@@ -965,7 +1088,7 @@ class Component extends DCLogic {
       secTheme: sec('theme', themeObj ? themeObj.name : 'Blank table'),
       secData: sec('data', collect ? `Collecting votes · ${total} so far` : `${filled} of ${rows.length} rows named · total ${total}`),
       dataHead: collect ? 'Collect votes' : 'Data',
-      themes: [...THEMES.map(t => { const on = s.themeId===t.id; return {name:t.name, off:false, op:1, cur:'pointer', iconEl:ic(t.icon,18), bg:on?'var(--color-accent-100)':'transparent', border:on?'var(--color-accent)':'var(--color-neutral-300)', pick:()=>this.pickTheme(t)}; }),
+      themes: [...THEMES.map(t => { const on = s.themeId===t.id, no = isCircle && !!t.noCircle; return {name: no ? t.name+' (not for circle graphs)' : t.name, off:no, op:no?0.45:1, cur:no?'not-allowed':'pointer', iconEl:ic(t.icon,18), bg:on?'var(--color-accent-100)':'transparent', border:on?'var(--color-accent)':'var(--color-neutral-300)', pick: no ? null : ()=>this.pickTheme(t)}; }),
         {name: fillMode ? 'Blank table (not for solving)' : 'Blank table', off: fillMode, op: fillMode ? 0.45 : 1, cur: fillMode ? 'not-allowed' : 'pointer', iconEl:ic(['Table2','Table'],18), bg: s.themeId==null && !fillMode?'var(--color-accent-100)':'transparent', border: s.themeId==null && !fillMode?'var(--color-accent)':'var(--color-neutral-300)', pick: fillMode ? null : ()=>this.useBlank()}],
 
       isCollect: collect, notCollect: !collect,
@@ -979,8 +1102,10 @@ class Component extends DCLogic {
           setLabel:e=>this.setRow(i,'label',e.target.value), setValue:e=>this.setRow(i,'value',e.target.value), del:()=>this.delRow(i)}; }),
       addRow: () => this.addRow(), noAdd: rows.length>=8 || fillMode,
       surveyRows: rows.map((r,i) => ({label:r.label||`Choice ${i+1}`, count:String(vals[i]), tally:tally(vals[i]), add:()=>this.bump(i,1), sub:()=>this.bump(i,-1)})),
-      zeroVotes: () => { this.snap(); this.setState(st => ({rows: st.rows.map(r=>({...r, value:'0'})), max:''})); },
-      stopSurvey: () => this.setState({mode:'auto'}),
+      zeroVotes: () => {
+        if (s.survey){ this.api('votes', {c:s.survey.code, reset:true, key:s.survey.key}).then(j => this.setCounts(j.counts)).catch(() => this.toastMsg('Could not reset the votes. Try again.')); return; }
+        this.snap(); this.setState(st => ({rows: st.rows.map(r=>({...r, value:'0'})), max:''})); },
+      stopSurvey: () => this.setState({mode:'auto', survey:null}),
 
       title:s.title, xTitle:s.xTitle, yTitle:s.yTitle, unit:s.unit, unitW: Math.max(6, (s.unit||'things').length + 1),
       setTitle:e=>{ this.snap('title'); this.setState({title:e.target.value}); }, setX:e=>{ this.snap('x'); this.setState({xTitle:e.target.value}); }, setY:e=>{ this.snap('y'); this.setState({yTitle:e.target.value}); }, setUnit:e=>{ this.snap('unit'); this.setState({unit:e.target.value}); },
@@ -1001,6 +1126,8 @@ class Component extends DCLogic {
       picTip: picFit ? '' : `Some numbers don't fit this key. Try each picture = ${[1,2,5,10].filter(k=>vals.every(v=>this.rep(v,k)===v)).pop() || 1}.`,
       dragFull: e => this.picDown(false,e), dragHalf: e => this.picDown(true,e),
 
+      showTempToggle: /°[FC]/.test(s.yTitle||'') && !collect && !s.embed,
+      tempOpts: [['F','°F'],['C','°C']].map(([id,label]) => ({label, on:(/°C/.test(s.yTitle||'') ? 'C' : 'F')===id, pick:()=>this.setTempUnit(id)})),
       showPct: s.showPct, togglePct: () => this.setState({showPct: !s.showPct}),
 
       modeOpts: opt([['fill','Solve a graph'],['auto','Make my own']], s.mode, id=>this.setState({mode:id, check:null, ...(id==='collect' ? {openSec:'data'} : {})})),
@@ -1022,14 +1149,21 @@ class Component extends DCLogic {
       dlgMenu: s.dialog==='menu', dlgCode: s.dialog==='send' || s.dialog==='collect', dlgJoin: s.dialog==='join', dlgPrint: s.dialog==='print', dlgEmbed: s.dialog==='embed',
       menuItems: [
         {label:'Send to students or classmates', sub:'Get a code or link', icon:ic('Send',22), go:()=>openMenu('send','view')},
-        {label:'Collect votes from others', sub:'Send a survey with these choices', icon:ic('ClipboardList',22), go:()=>openMenu('collect','collect')},
+        {label:'Run a class survey', sub:'Students vote on their own devices, or you count on this screen', icon:ic('ClipboardList',22), go:()=>openMenu('collect','collect')},
         {label:'Put in a document', sub:'Copy a picture or embed code', icon:ic('FileText',22), go:()=>openMenu('embed')},
         {label:'Print', sub:'Answer key or worksheet', icon:ic('Printer',22), go:()=>openMenu('print')}
       ],
-      isSend: s.dialog==='send', codeTitle: s.dialog==='collect' ? 'Collect votes' : kid ? 'Send to my teacher' : 'Send this graph',
+      isSend: s.dialog==='send', codeTitle: s.dialog==='collect' ? 'Run a class survey' : kid ? 'Send to my teacher' : 'Send this graph',
+      isCollectDlg: s.dialog==='collect', notCollectDlg: s.dialog!=='collect', shareWait: !s.share || !!s.share.wait, startCount: () => this.startCount(),
+      startCountLabel: s.share && !s.share.local && s.share.key ? 'Show live votes on this screen' : 'Count votes on this screen',
       shareFillOpts: [[true,'A graph to fill in'],[false,'The finished graph']].map(([v,label]) => ({label, on:s.shareFill===v, pick:()=>this.setState({shareFill:v}, ()=>this.makeShare())})),
-      shareNote: kid && s.dialog==='send' ? 'Give your teacher this code. Or copy the link and send it.' : s.dialog==='collect' ? 'Others open the link or type the code under “Join with a code” on the home page. They tap a choice for each vote, then share their graph back.'
-        : s.shareFill ? 'They open the link or type the code on the home page, then fill in the graph and check it.' : 'They open the link or type the code on the home page to see the finished graph.',
+      shareNote: s.share && s.share.wait ? 'Making a code…'
+        : s.share && s.share.local ? (s.dialog==='collect'
+            ? 'Live voting works on the Graph Lab website. Here, you can count votes on this screen: tap a choice for each vote.'
+            : 'This code works only on this device. To share with other devices, copy the link and send it.')
+        : kid && s.dialog==='send' ? 'Give your teacher this code. They type it under “I have a code” on the home page. Or copy the link and send it.'
+        : s.dialog==='collect' ? 'Students open the link, or tap “I have a code” on the home page and type the code. Each student taps one choice. Votes add up on your screen.'
+        : s.shareFill ? 'They open the link, or tap “I have a code” on the home page and type the code. Then they fill in the graph and check it.' : 'They open the link, or tap “I have a code” on the home page and type the code, to see the finished graph.',
       shareCode: s.share ? s.share.code : '…', shareLink: s.share ? s.share.link : '',
       copyLabel: s.copied ? 'Copied' : 'Copy',
       copyLink: () => { const l = s.share && s.share.link; if (!l) return; (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(()=>this.setState({copied:true})).catch(()=>{}); },
