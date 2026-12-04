@@ -223,6 +223,7 @@ a{color:var(--color-accent-700)} a:hover{color:var(--color-accent-600)}
             <sc-for list="{{ modeOpts }}" as="o" hint-placeholder-count="3"><label class="seg-opt" style="min-height:44px"><input type="radio" name="mode" checked="{{ o.on }}" onChange="{{ o.pick }}">{{ o.label }}</label></sc-for>
           </div>
         </sc-if>
+        <sc-if value="{{ showAssign }}" hint-placeholder-val="{{ true }}"><button class="btn btn-secondary" onClick="{{ assignSolve }}" style="min-height:44px">Send to students to solve{{ iconSend }}</button></sc-if>
         <sc-if value="{{ fillMode }}" hint-placeholder-val="{{ false }}">
           <button class="btn btn-primary" onClick="{{ doCheck }}" style="min-height:48px;font-size:16px">Check my graph{{ iconCheck }}</button>
           <button class="btn btn-secondary" onClick="{{ resetFill }}" style="min-height:48px">Start over{{ iconReset }}</button>
@@ -230,6 +231,7 @@ a{color:var(--color-accent-700)} a:hover{color:var(--color-accent-600)}
         <button class="btn btn-secondary" onClick="{{ undo }}" disabled="{{ noUndo }}" style="min-height:48px;margin-left:auto">{{ iconUndo }}Undo</button>
       </div>
       <sc-if value="{{ notKid }}" hint-placeholder-val="{{ true }}"><p data-noprint style="margin:0;font-size:14px;color:var(--color-neutral-800)">{{ hint }}</p></sc-if>
+      <sc-if value="{{ fromLabel }}" hint-placeholder-val="{{ false }}"><div data-noprint style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);border:2px solid var(--color-text)">{{ iconUser }}<strong style="font-size:16px">{{ fromLabel }}</strong><span style="font-size:14px;color:var(--color-neutral-700)">{{ fromSub }}</span></div></sc-if>
 
       <sc-if value="{{ showTray }}" hint-placeholder-val="{{ false }}">
         <div data-noprint style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);border:2px dashed var(--color-divider)">
@@ -440,6 +442,11 @@ a{color:var(--color-accent-700)} a:hover{color:var(--color-accent-600)}
           </div>
         </sc-if>
         <div class="dialog-body">{{ shareNote }}</div>
+        <sc-if value="{{ askName }}" hint-placeholder-val="{{ false }}">
+          <div class="field"><label>Your first name</label><input class="input" aria-label="Your first name" value="{{ studentName }}" onChange="{{ setName }}" onKeyDown="{{ nameKey }}" placeholder="So your teacher knows it’s yours" maxLength="30" style="font-size:18px;min-height:48px"></div>
+        </sc-if>
+        <sc-if value="{{ needMake }}" hint-placeholder-val="{{ false }}"><div class="dialog-actions"><button class="btn btn-secondary" onClick="{{ closeDlg }}">Cancel</button><button class="btn btn-primary" onClick="{{ makeKidShare }}" style="min-height:48px">Get my code{{ iconArrow }}</button></div></sc-if>
+        <sc-if value="{{ hasShare }}" hint-placeholder-val="{{ true }}">
         <div style="display:flex;flex-direction:column;gap:2px;padding:var(--space-4);background:var(--color-bg);border-top:2px solid var(--color-text)">
           <span style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-neutral-700)">Code</span>
           <span style="font-family:var(--font-heading);font-weight:800;font-size:44px;letter-spacing:0.04em;line-height:1.1">{{ shareCode }}</span>
@@ -449,6 +456,7 @@ a{color:var(--color-accent-700)} a:hover{color:var(--color-accent-600)}
         </div>
         <sc-if value="{{ isCollectDlg }}" hint-placeholder-val="{{ false }}"><div class="dialog-actions"><button class="btn btn-secondary" onClick="{{ closeDlg }}">Close</button><button class="btn btn-primary" onClick="{{ startCount }}" disabled="{{ shareWait }}">{{ startCountLabel }}</button></div></sc-if>
         <sc-if value="{{ notCollectDlg }}" hint-placeholder-val="{{ true }}"><div class="dialog-actions"><button class="btn btn-primary" onClick="{{ closeDlg }}">Done</button></div></sc-if>
+        </sc-if>
       </div>
     </div>
   </sc-if>
@@ -531,7 +539,7 @@ const TYPES = [
 const COLORS = ['var(--color-accent)','var(--color-neutral-900)','var(--color-accent-300)','var(--color-neutral-500)','var(--color-accent-800)','var(--color-neutral-300)','var(--color-neutral-700)','var(--color-accent-100)'];
 const LABEL_INK = ['var(--color-bg)','var(--color-bg)','var(--color-text)','var(--color-text)','var(--color-bg)','var(--color-text)','var(--color-bg)','var(--color-text)'];
 const KEY = 'graphlab.v1', CODES = 'graphlab.codes';
-const PERSIST = ['kid','openSec','type','themeId','title','xTitle','yTitle','unit','icon','rows','step','max','picScale','mode','fill','showPct','pick','survey'];
+const PERSIST = ['kid','openSec','type','themeId','title','xTitle','yTitle','unit','icon','rows','step','max','picScale','mode','fill','showPct','pick','survey','studentName'];
 const VOTED = 'graphlab.voted';
 const X0=84, X1=704, Y0=16, Y1=338;
 const sugStep = m => m<=10?1:m<=20?2:m<=50?5:10;
@@ -559,7 +567,7 @@ class Component extends DCLogic {
   state = {type:'bar', mode:'auto', ...fromTheme(THEMES[0]), pick:0, showPct:false,
     dialog:null, shareTab:'view', shareFill:true, share:null, copied:false, joinText:'', joinErr:'',
     printOpt:'key', printing:null, drag:null, screen:'landing', embed:false, openSec:'theme', scaleOpen:false, pickerOpen:false,
-    embedCopied:false, hoverRow:-1, hoverCol:-1, toast:'', kid:false, kStep:1, lockMode:false, histN:0, survey:null, vote:null};
+    embedCopied:false, hoverRow:-1, hoverCol:-1, toast:'', kid:false, kStep:1, lockMode:false, histN:0, survey:null, vote:null, studentName:'', fromLabel:''};
   hist = [];
   snap(tag){
     const now = Date.now();
@@ -713,9 +721,9 @@ class Component extends DCLogic {
   useBlank(){
     this.snap();
     this.setState({themeId:null, title:'', xTitle:'', yTitle:'', unit:'', icon:'Star',
-      rows:[0,1,2,3].map(()=>({label:'', value:''})), step:1, max:'', picScale:1, fill:emptyFill(), check:null, pick:0, openSec:'data'});
+      rows:[0,1,2,3].map(()=>({label:'', value:''})), step:1, max:'', picScale:1, fill:emptyFill(), check:null, pick:0, fromLabel:'', openSec:'data'});
   }
-  pickTheme(t){ this.snap(); this.setState({...fromTheme(t), openSec:'data'}); }
+  pickTheme(t){ this.snap(); this.setState({...fromTheme(t), fromLabel:'', openSec:'data'}); }
   bump(i,d){
     const live = this.state.mode==='collect' && this.state.survey;
     if (!live) this.snap();
@@ -820,7 +828,7 @@ class Component extends DCLogic {
     const s = this.state, kind = s.shareTab;
     const p = {k:kind, ...this.payload()};
     if (kind==='view') p.f = s.shareFill ? 1 : 0;
-    if (s.kid && kind==='view'){ p.f = 0; p.from = 'student'; p.mode = s.mode; p.fill = s.fill; }
+    if (s.kid && kind==='view'){ p.f = 0; p.from = 'student'; p.mode = s.mode; p.fill = s.fill; const nm = (s.studentName||'').trim().slice(0,30); if (nm) p.name = nm; }
     const base = location.href.split('#')[0], longLink = base + '#g=' + encodeURIComponent(this.encode(p));
     const seq = this._shareSeq = (this._shareSeq||0) + 1;
     this.setState({share:{code:'…', link:'', wait:true}, copied:false});
@@ -839,7 +847,8 @@ class Component extends DCLogic {
     const base = {type:p.type||'bar', title:p.title||'', xTitle:p.xTitle||'', yTitle:p.yTitle||'', unit:p.unit||'', icon:p.icon||'Star',
       step:p.step||1, max:p.max||'', picScale:p.picScale||1, showPct: !!(p.showPct || p.circleLabel==='percent'), rows:p.rows||[], themeId:null,
       check:null, fill:emptyFill(), pick:0, dialog:null, joinText:'', joinErr:'', screen:'builder', embed:!!embed, mode:'auto',
-      kid: !embed && p.from!=='student', lockMode: !!p.f, kStep: p.f ? 3 : p.k==='collect' ? 2 : 1, survey:null, vote:null};
+      kid: !embed && p.from!=='student', lockMode: !!p.f, kStep: p.f ? 3 : p.k==='collect' ? 2 : 1, survey:null, vote:null,
+      fromLabel: p.from==='student' ? (p.name ? `Sent by ${String(p.name).slice(0,30)}` : 'Sent by a student') : ''};
     this.hist = [];
     base.histN = 0;
     if (p.k==='collect' && code && !embed){
@@ -851,7 +860,7 @@ class Component extends DCLogic {
     else if (p.from==='student' && p.fill){ base.mode = p.mode==='fill' ? 'fill' : 'auto'; base.fill = p.fill; }
     this.setState(base);
     if (embed) return;
-    this.toastMsg(p.from==='student' ? 'Student graph opened.' : base.mode==='vote' ? 'Tap your choice to vote.' : p.k==='collect' ? 'Tap a choice for each vote.' : p.f ? 'Make the graph, then check it.' : 'Graph opened.');
+    this.toastMsg(p.from==='student' ? (p.name ? `${String(p.name).slice(0,30)}’s graph opened.` : 'Student graph opened.') : base.mode==='vote' ? 'Tap your choice to vote.' : p.k==='collect' ? 'Tap a choice for each vote.' : p.f ? 'Make the graph, then check it.' : 'Graph opened.');
   }
   async doJoin(){
     const t = (this.state.joinText||'').trim();
@@ -1030,7 +1039,7 @@ class Component extends DCLogic {
       1: fillMode ? 'Pick a topic you like.' : 'Pick a topic you like. Or tap Blank table to use your own.',
       2: collect || voting ? voteHint : s.lockMode ? 'Look at the numbers in the table.' : 'Type a name and a number in each row.',
       3: hints[s.mode] ? hints[s.mode][type] : '',
-      4: fillMode ? 'All done? Tap Check my graph.' : 'Looks good? Send it to your teacher.'
+      4: fillMode ? 'All done? Tap Check my graph. Then send it to your teacher.' : 'Looks good? Send it to your teacher.'
     };
     const dashed = v => (!v && !s.embed) ? 'var(--color-neutral-400)' : 'transparent';
     return {
@@ -1041,19 +1050,19 @@ class Component extends DCLogic {
       voteOpts: voting ? rows.map((r,i) => { const on = s.vote.mine===i; return {label:r.label||`Choice ${i+1}`, on, busy: !!s.vote.busy,
         bg: on ? 'var(--color-text)' : 'var(--color-bg)', fg: on ? 'var(--color-bg)' : 'var(--color-text)', mark: on ? ic('Check',24) : null, pick:()=>this.castVote(i)}; }) : [],
       liveCode: collect && s.survey ? s.survey.code : '',
-      showSolveBanner: fillMode && !s.embed, iconTarget: ic('Target',28),
+      showSolveBanner: fillMode && !s.embed && !s.fromLabel, iconTarget: ic('Target',28),
       solveBannerText: {bar:'Look at the numbers in the table. Drag each bar up to match. Then tap Check my graph.',
         line:'Look at the numbers in the table. Drag each dot up to match. Then tap Check my graph.',
         picture:`Look at the numbers in the table. Drag pictures into each row — each picture means ${keyText}. Then tap Check my graph.`,
-        circle:'Look at the numbers in the table. Pick a color in the key and tap parts of the circle. Then tap Check my graph.'}[type], viewSwitchLabel: kid ? 'Grown-up view' : 'Student view',
-      toggleKid: () => this.setState({kid:!s.kid, kStep: s.lockMode ? 3 : 1}),
-      goKid: () => this.go('builder', {kid:true, kStep:1, mode:'auto', lockMode:false}),
-      kidSend: () => this.setState({dialog:'send', shareTab:'view'}, () => this.makeShare()),
+        circle:'Look at the numbers in the table. Pick a color in the key and tap parts of the circle. Then tap Check my graph.'}[type], viewSwitchLabel: kid ? 'Teacher view' : 'Student view',
+      toggleKid: () => { this.setState({kid:!s.kid, kStep: s.lockMode ? 3 : 1}); this.toastMsg(s.kid ? 'Teacher view: every tool is showing.' : 'Student view: this is what students see. Tap Teacher view to go back.'); },
+      goKid: () => this.go('builder', {kid:true, kStep:1, mode:'auto', lockMode:false, fromLabel:''}),
+      kidSend: () => { this._shareSeq = (this._shareSeq||0) + 1; this.setState({dialog:'send', shareTab:'view', share:null, copied:false}); },
       kidSteps: ['Pick a topic','Count','Make the graph','Check'].map((label,i) => { const n = i+1, on = n===kStep, off = n<minStep;
         return {n:String(n), label, off, cur: on ? 'step' : 'false', bg:on?'var(--color-accent)':'transparent', fg:on?'var(--color-bg)':off?'var(--color-neutral-500)':'var(--color-text)', go:()=>this.setState({kStep:n})}; }),
       kidPrompt: kidPrompts[kStep],
       kidBack: () => this.setState({kStep: Math.max(minStep, kStep-1)}), kidNoBack: kStep<=minStep,
-      kidNext: () => this.setState({kStep: Math.min(4, kStep+1)}), kidHasNext: kStep<4, kidShowSend: kStep===4 && !fillMode,
+      kidNext: () => this.setState({kStep: Math.min(4, kStep+1)}), kidHasNext: kStep<4, kidShowSend: kStep===4,
       showThemeSec: (!kid || kStep===1) && !voting, showDataSec: (!kid || kStep>=2) && !voting,
       showModes: !s.lockMode && !voting, undo: () => this.undo(), noUndo: !s.histN,
       iconUndo: ic('Undo2',18), iconSend: ic('Send',18), iconPencil: ic('Pencil',20), iconWand: ic('WandSparkles',16),
@@ -1061,7 +1070,7 @@ class Component extends DCLogic {
       sendChoice: s.dialog==='send' && !kid,
       isLanding: s.screen==='landing' && !s.embed, isBuilder: s.screen==='builder' || s.embed,
       embedAttr: s.embed ? '1' : '0', lockLabels: !!s.embed,
-      goBuild: () => this.go('builder', {kid:false, lockMode:false}),
+      goBuild: () => this.go('builder', {kid:false, lockMode:false, fromLabel:''}),
       goHome: e => { if (e && e.preventDefault) e.preventDefault(); this.go('landing'); },
       landTypes: TYPES.map(t => ({name:t.name, desc:t.desc, iconEl:ic(t.icon,44), go:()=>this.go('builder', {type:t.id, check:null})})),
       steps: [
@@ -1089,7 +1098,8 @@ class Component extends DCLogic {
       secData: sec('data', collect ? `Collecting votes · ${total} so far` : `${filled} of ${rows.length} rows named · total ${total}`),
       dataHead: collect ? 'Collect votes' : 'Data',
       themes: [...THEMES.map(t => { const on = s.themeId===t.id, no = isCircle && !!t.noCircle; return {name: no ? t.name+' (not for circle graphs)' : t.name, off:no, op:no?0.45:1, cur:no?'not-allowed':'pointer', iconEl:ic(t.icon,18), bg:on?'var(--color-accent-100)':'transparent', border:on?'var(--color-accent)':'var(--color-neutral-300)', pick: no ? null : ()=>this.pickTheme(t)}; }),
-        {name: fillMode ? 'Blank table (not for solving)' : 'Blank table', off: fillMode, op: fillMode ? 0.45 : 1, cur: fillMode ? 'not-allowed' : 'pointer', iconEl:ic(['Table2','Table'],18), bg: s.themeId==null && !fillMode?'var(--color-accent-100)':'transparent', border: s.themeId==null && !fillMode?'var(--color-accent)':'var(--color-neutral-300)', pick: fillMode ? null : ()=>this.useBlank()}],
+        {name:'Blank table', off:false, op:1, cur:'pointer', iconEl:ic(['Table2','Table'],18), bg: s.themeId==null?'var(--color-accent-100)':'transparent', border: s.themeId==null?'var(--color-accent)':'var(--color-neutral-300)',
+          pick: ()=>{ this.useBlank(); if (fillMode){ this.setState({mode:'auto', check:null}); this.toastMsg(kid ? 'Type a name and a number in each row.' : 'Type your numbers. Then tap Send to students to solve, or Solve a graph to try it.'); } }}],
 
       isCollect: collect, notCollect: !collect,
       colLabelHead: s.xTitle || 'Category', colValHead: isPic ? 'Number' : (s.yTitle && s.yTitle.length<12 ? s.yTitle : 'Number'),
@@ -1131,7 +1141,10 @@ class Component extends DCLogic {
       showPct: s.showPct, togglePct: () => this.setState({showPct: !s.showPct}),
 
       modeOpts: opt([['fill','Solve a graph'],['auto','Make my own']], s.mode, id=>this.setState({mode:id, check:null, ...(id==='collect' ? {openSec:'data'} : {})})),
-      fillMode, hint: hints[s.mode] ? hints[s.mode][type] : '',
+      fillMode, hint: (s.mode==='auto' ? 'Make my own: type numbers in the table and the graph follows. ' : fillMode ? 'Solve a graph: the table is locked. Make the graph match it, then check. ' : '') + (hints[s.mode] ? hints[s.mode][type] : ''),
+      showAssign: !kid && !collect && !voting && !s.embed && !s.lockMode,
+      assignSolve: () => this.setState({dialog:'send', shareTab:'view', shareFill:true}, () => this.makeShare()),
+      fromLabel: s.fromLabel || '', fromSub: fillMode ? 'Tap Check my graph to see how they did.' : '', iconUser: ic('User',20),
       doCheck: () => this.doCheck(), resetFill: () => { this.snap(); this.setState({fill:{...s.fill, [type==='picture'?'pic':type]:[]}, check:null}); },
 
       showNameLine: s.printing==='sheet',
@@ -1153,15 +1166,20 @@ class Component extends DCLogic {
         {label:'Put in a document', sub:'Copy a picture or embed code', icon:ic('FileText',22), go:()=>openMenu('embed')},
         {label:'Print', sub:'Answer key or worksheet', icon:ic('Printer',22), go:()=>openMenu('print')}
       ],
+      askName: kid && s.dialog==='send', needMake: kid && s.dialog==='send' && !s.share, hasShare: !(kid && s.dialog==='send' && !s.share),
+      studentName: s.studentName || '', setName: e => this.setState({studentName:e.target.value, share:null}),
+      nameKey: e => { if (e.key==='Enter') this.makeShare(); }, makeKidShare: () => this.makeShare(),
       isSend: s.dialog==='send', codeTitle: s.dialog==='collect' ? 'Run a class survey' : kid ? 'Send to my teacher' : 'Send this graph',
       isCollectDlg: s.dialog==='collect', notCollectDlg: s.dialog!=='collect', shareWait: !s.share || !!s.share.wait, startCount: () => this.startCount(),
       startCountLabel: s.share && !s.share.local && s.share.key ? 'Show live votes on this screen' : 'Count votes on this screen',
       shareFillOpts: [[true,'A graph to fill in'],[false,'The finished graph']].map(([v,label]) => ({label, on:s.shareFill===v, pick:()=>this.setState({shareFill:v}, ()=>this.makeShare())})),
       shareNote: s.share && s.share.wait ? 'Making a code…'
+        : s.share && s.share.local && kid && s.dialog==='send' ? 'Copy the link and paste it into Google Classroom or an email to your teacher. (The code works only on this device.)'
         : s.share && s.share.local ? (s.dialog==='collect'
             ? 'Live voting works on the Graph Lab website. Here, you can count votes on this screen: tap a choice for each vote.'
             : 'This code works only on this device. To share with other devices, copy the link and send it.')
-        : kid && s.dialog==='send' ? 'Give your teacher this code. They type it under “I have a code” on the home page. Or copy the link and send it.'
+        : kid && s.dialog==='send' && !s.share ? 'Type your first name, then tap Get my code.'
+        : kid && s.dialog==='send' ? 'Now send it to your teacher. Copy the link and paste it into Google Classroom or an email. Or tell your teacher this code.'
         : s.dialog==='collect' ? 'Students open the link, or tap “I have a code” on the home page and type the code. Each student taps one choice. Votes add up on your screen.'
         : s.shareFill ? 'They open the link, or tap “I have a code” on the home page and type the code. Then they fill in the graph and check it.' : 'They open the link, or tap “I have a code” on the home page and type the code, to see the finished graph.',
       shareCode: s.share ? s.share.code : '…', shareLink: s.share ? s.share.link : '',

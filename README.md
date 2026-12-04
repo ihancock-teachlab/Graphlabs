@@ -32,5 +32,5 @@ To check that storage is connected, open `https://<your-site>/api/codes?c=AAA-11
 
 ## Notes
 
-- Codes and survey votes contain only the graph: its title, labels and numbers. No student names or accounts are stored.
+- Codes and survey votes contain only the graph: its title, labels and numbers. When a student sends a graph back, they can add their first name so you know whose it is. It is optional, kept with that code for 180 days, and there are no accounts.
 - Anyone who has a survey code can vote, and a student could vote again from a second device. For a quick classroom survey this is usually fine.
